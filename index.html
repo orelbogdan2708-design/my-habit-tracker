@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1d352a" />
   <title>My Habit Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +33,10 @@
       --font-script: 'Caveat', 'Kalam', cursive, sans-serif;
       --font-cover: 'Cormorant Garamond', Georgia, serif;
       --ink-weight: 600;
+      --app-w: 100vw;
+      --app-h: 100dvh;
+      --book-w: min(90vw, 1180px);
+      --book-h: min(82dvh, 720px);
     }
 
     * {
@@ -41,6 +49,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
+      height: var(--app-h, 100dvh);
       overflow: hidden;
       font-family: var(--font-hand);
       font-weight: var(--ink-weight);
@@ -1547,6 +1557,297 @@
       .tracker-2x4-name { font-size: 0.82rem; }
       .corner-vine { transform: scale(0.68); transform-origin: center; opacity: 0.55; }
     }
+    /* ==================== FIXES: DYNAMIC STAGE, SEAMLESS 3D COVER, SYNC PILL & PHONE FIT ==================== */
+    #app-stage {
+      position: relative;
+      width: var(--app-w, 100vw);
+      height: var(--app-h, 100dvh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    /* Unified Book Assembly: exact same size & coordinates for closed cover and open double-page spread */
+    #book-assembly {
+      position: relative;
+      width: var(--book-w);
+      height: var(--book-h);
+      perspective: 2600px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.85s cubic-bezier(0.32, 0.08, 0.24, 1);
+    }
+
+    /* Closed state: shifts left by 25% so the right-half cover sits dead-center on screen */
+    #book-assembly.book-state-closed {
+      transform: translateX(-25%);
+    }
+
+    /* Opening / Open states: spine glides smoothly to dead-center of screen */
+    #book-assembly.book-state-opening,
+    #book-assembly.book-state-open {
+      transform: translateX(0);
+    }
+
+    #book-assembly .notebook-hardcover {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      transition: box-shadow 0.45s ease;
+    }
+
+    /* While closed or mid-flip, only the right half behind the cover is visible (zero left-side bleed) */
+    #book-assembly.book-state-closed .notebook-hardcover,
+    #book-assembly.book-state-opening .notebook-hardcover,
+    #book-assembly.book-state-closing .notebook-hardcover {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    #book-assembly.book-state-open .notebook-hardcover {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Hide top tabs & right rubricators smoothly while closed or animating */
+    #book-assembly.book-state-closed .top-bookmark-bar,
+    #book-assembly.book-state-closed .top-year-bar,
+    #book-assembly.book-state-closed .rubricator-rail,
+    #book-assembly.book-state-opening .top-bookmark-bar,
+    #book-assembly.book-state-opening .top-year-bar,
+    #book-assembly.book-state-opening .rubricator-rail,
+    #book-assembly.book-state-closing .top-bookmark-bar,
+    #book-assembly.book-state-closing .top-year-bar,
+    #book-assembly.book-state-closing .rubricator-rail {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #book-assembly .top-bookmark-bar,
+    #book-assembly .top-year-bar,
+    #book-assembly .rubricator-rail {
+      transition: opacity 0.28s ease;
+    }
+
+    /* 3D Front Cover Flap: exact 50% width, exact 100% height, hinged at exact center spine */
+    .book-cover-flap {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      z-index: 40;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition:
+        transform 0.85s cubic-bezier(0.32, 0.08, 0.24, 1),
+        opacity 0.22s ease;
+    }
+
+    #book-assembly.book-state-closed .book-cover-flap {
+      transform: rotateY(0deg);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #book-assembly.book-state-opening .book-cover-flap {
+      transform: rotateY(-180deg);
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    #book-assembly.book-state-open .book-cover-flap {
+      transform: rotateY(-180deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #book-assembly.book-state-closing .book-cover-flap {
+      transform: rotateY(0deg);
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .cover-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* Front Vintage Aged Bookcloth Cover (keeps your debossed gold lettering & botanical emblem) */
+    .cover-front-face {
+      border-radius: 6px 16px 16px 6px;
+      background:
+        radial-gradient(ellipse at 24% 20%, rgba(162, 186, 158, 0.14) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 88%, rgba(10, 22, 15, 0.44) 0%, transparent 62%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0 2px, transparent 2px 5px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 5px),
+        linear-gradient(150deg, #254133 0%, #1d362a 48%, #15281f 100%);
+      box-shadow:
+        14px 20px 38px rgba(15, 11, 6, 0.48),
+        inset 0 0 0 2px rgba(210, 184, 118, 0.14),
+        inset -4px 0 12px rgba(0, 0, 0, 0.32),
+        inset 16px 0 22px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 26px 24px 36px;
+      gap: 14px;
+    }
+
+    /* Clean Inner Cover Endpaper (back of cover flap — zero text bleed-through!) */
+    .cover-back-face {
+      transform: rotateY(180deg);
+      border-radius: 16px 6px 6px 16px;
+      background: var(--cream-paper);
+      border: 9px solid var(--forest-main);
+      border-right: none;
+      box-shadow:
+        inset -16px 0 24px rgba(45, 34, 20, 0.14),
+        -10px 14px 28px rgba(15, 11, 6, 0.28);
+    }
+
+    .cover-front-face .cover-botanical {
+      width: min(48%, 165px);
+      height: auto;
+      opacity: 0.9;
+    }
+
+    .cover-front-face .cover-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 34px;
+      right: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    /* Live Cloud Sync Status Pill in Top Bookmark Bar */
+    .top-bookmark-tab.sync-pill {
+      font-size: 0.78rem;
+      gap: 4px;
+      border-color: rgba(29, 60, 46, 0.32);
+    }
+
+    .top-bookmark-tab.sync-pill.sync-synced {
+      background: #e5f1e4;
+      color: #1d4a2d;
+      border-color: #6e9d76;
+    }
+
+    .top-bookmark-tab.sync-pill.sync-saving,
+    .top-bookmark-tab.sync-pill.sync-connecting {
+      background: #f8eed1;
+      color: #7c5c19;
+      border-color: #c9a44b;
+    }
+
+    .top-bookmark-tab.sync-pill.sync-error {
+      background: #fae0df;
+      color: #8f2222;
+      border-color: #c95d5d;
+    }
+
+    /* ==================== COMPACT PHONE LANDSCAPE LAYOUT ==================== */
+    html[data-compact="true"] .notebook-hardcover {
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    html[data-compact="true"] .cover-back-face {
+      border-width: 5px;
+      border-radius: 12px 4px 4px 12px;
+    }
+
+    html[data-compact="true"] .cover-front-face {
+      padding: 12px 14px 12px 22px;
+      gap: 6px;
+    }
+
+    html[data-compact="true"] .gold-text {
+      font-size: clamp(1.35rem, 6.2vh, 2.2rem) !important;
+      line-height: 1.05;
+    }
+
+    html[data-compact="true"] .cover-front-face .cover-botanical {
+      width: min(38%, 95px);
+    }
+
+    html[data-compact="true"] .top-bookmark-bar {
+      top: -24px;
+      left: 8px;
+      gap: 4px;
+    }
+
+    html[data-compact="true"] .top-year-bar {
+      top: -24px;
+      right: 8px;
+    }
+
+    html[data-compact="true"] .top-bookmark-tab {
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      min-height: 22px;
+    }
+
+    html[data-compact="true"] .rubricator-rail {
+      right: -28px;
+      gap: 3px;
+    }
+
+    html[data-compact="true"] .rubricator-tab {
+      width: 30px;
+      height: 24px;
+      font-size: 0.85rem;
+    }
+
+    html[data-compact="true"] .spread-canvas {
+      padding: 6px 8px !important;
+    }
+
+    html[data-compact="true"] .page-doodle-band,
+    html[data-compact="true"] .corner-vine {
+      display: none !important;
+    }
+
+    html[data-compact="true"] .spread-title {
+      font-size: clamp(1.05rem, 4.8vh, 1.45rem) !important;
+      margin-bottom: 2px !important;
+    }
+
+    html[data-compact="true"] .habit-label-cell,
+    html[data-compact="true"] .month-label-cell {
+      font-size: 0.76rem !important;
+      padding: 1px 4px !important;
+    }
+
+    html[data-compact="true"] .day-cell {
+      min-width: 15px !important;
+      height: 18px !important;
+    }
+
+    html[data-ultra-compact="true"] .day-cell {
+      min-width: 13px !important;
+      height: 15px !important;
+    }
+
+    html[data-ultra-compact="true"] .top-bookmark-bar,
+    html[data-ultra-compact="true"] .top-year-bar {
+      top: -22px;
+    }
   </style>
 </head>
 <body>
@@ -1582,63 +1883,31 @@
     </defs>
   </svg>
 
-  <div id="app-stage">
-    <!-- ==================== CLOSED NOTEBOOK COVER ==================== -->
-    <div id="cover-scene">
-      <div class="closed-book" id="closed-book-trigger">
-        <div class="book-pages-under"></div>
+    <div id="app-stage">
+    <!-- ==================== UNIFIED SEAMLESS NOTEBOOK (COVER + DOUBLE-PAGE SPREAD) ==================== -->
+    <div id="book-assembly" class="book-state-closed">
+      <!-- Top-Left Bookmark Tabs (Cover, Menu, Fullscreen, Live Cloud Sync Pill) -->
+      <div class="top-bookmark-bar">
+        <button class="top-bookmark-tab" title="Close to Cover" onclick="closeNotebook()">📕 Cover</button>
+        <button class="top-bookmark-tab" title="Start Menu & Months" onclick="navigateTo({ type: 'index' })">📅 Menu</button>
+        <button class="top-bookmark-tab fullscreen-btn" id="fullscreen-toggle-btn" title="Toggle Fullscreen" onclick="toggleFullscreen()" style="display:none;">⛶ Full</button>
+        <button class="top-bookmark-tab sync-pill" id="cloud-sync-pill" title="Cloud Sync Status — Click for details" onclick="openSettingsModal('cloud')" style="display:none;">☁️ Synced</button>
+      </div>
 
-        <div class="front-cover">
-          <div class="cover-face cover-front-face">
-            <div class="cover-spine-band"></div>
-            <div class="cover-elastic"></div>
-            <div class="cover-inner-frame"></div>
-
-            <div class="gold-title-block">
-              <h1 class="gold-text">My Habit<br/>Tracker</h1>
-            </div>
-
-            <!-- Relief-style Aged Gold & Sage Botanical Emblem -->
-            <svg class="cover-botanical" viewBox="0 0 180 130" fill="none">
-              <path d="M90 118 C90 88, 92 52, 90 22" stroke="#b69752" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M90 95 C68 88, 52 72, 46 56 C64 58, 80 70, 90 84" stroke="#8aa389" stroke-width="1.8" fill="rgba(138,163,137,0.12)"/>
-              <path d="M90 85 C112 78, 128 62, 134 46 C116 48, 100 60, 90 74" stroke="#8aa389" stroke-width="1.8" fill="rgba(138,163,137,0.12)"/>
-              <path d="M90 62 C72 52, 62 38, 60 24 C74 30, 84 42, 90 54" stroke="#b69752" stroke-width="1.6" fill="rgba(182,151,82,0.1)"/>
-              <path d="M90 54 C108 44, 118 30, 120 16 C106 22, 96 34, 90 46" stroke="#b69752" stroke-width="1.6" fill="rgba(182,151,82,0.1)"/>
-              <circle cx="90" cy="18" r="3.8" fill="#c7ab64"/>
-              <circle cx="44" cy="54" r="2.4" fill="#b69752"/>
-              <circle cx="136" cy="44" r="2.4" fill="#b69752"/>
-              <path d="M58 116 Q90 108 122 116" stroke="rgba(182,151,82,0.48)" stroke-width="1.4" stroke-linecap="round"/>
-            </svg>
-
-            <div class="cover-footer" id="cover-footer-actions"></div>
-          </div>
-          <div class="cover-face cover-back-face"></div>
+      <!-- Year Selector in Top-Right Corner -->
+      <div class="top-year-bar">
+        <div class="top-bookmark-tab year-tab">
+          <button class="year-btn" id="prev-year-btn" title="Previous Year" onclick="changeYear(-1)">‹</button>
+          <span id="active-year-label" style="font-family:var(--font-script); font-size:1.22rem; font-weight:700; min-width:40px; text-align:center;">2027</span>
+          <button class="year-btn" title="Next Year" onclick="changeYear(1)">›</button>
         </div>
       </div>
-    </div>
 
-    <!-- ==================== OPEN DOUBLE-PAGE NOTEBOOK ==================== -->
-    <div id="notebook-scene">
-      <div class="notebook-hardcover">
-        <!-- Discreet Top-Left Bookmark Tabs -->
-        <div class="top-bookmark-bar">
-          <button class="top-bookmark-tab" title="Close to Cover" onclick="closeNotebook()">📕 Cover</button>
-          <button class="top-bookmark-tab" title="Start Menu & Months" onclick="navigateTo({ type: 'index' })">📅 Menu</button>
-        </div>
+      <!-- Sticking-Out Symbol Rubricator Stickers along Right Edge -->
+      <nav class="rubricator-rail" id="right-trackers-menu" aria-label="Tracker Rubricators"></nav>
 
-        <!-- Year Selector in Top-Right Corner -->
-        <div class="top-year-bar">
-          <div class="top-bookmark-tab year-tab">
-            <button class="year-btn" id="prev-year-btn" title="Previous Year" onclick="changeYear(-1)">‹</button>
-            <span id="active-year-label" style="font-family:var(--font-script); font-size:1.22rem; font-weight:700; min-width:40px; text-align:center;">2027</span>
-            <button class="year-btn" title="Next Year" onclick="changeYear(1)">›</button>
-          </div>
-        </div>
-
-        <!-- Sticking-Out Symbol Rubricator Stickers along Right Edge -->
-        <nav class="rubricator-rail" id="right-trackers-menu" aria-label="Tracker Rubricators"></nav>
-
+      <!-- Real Double-Page Hardcover & Cream Paper Spread -->
+      <div class="notebook-hardcover" id="notebook-hardcover">
         <div class="paper-spread" id="paper-spread">
           <!-- Gold Ribbon Bookmark -> Home Index Spread -->
           <div class="ribbon-bookmark" title="Notebook Index & Months" onclick="navigateTo({ type: 'index' })">✦</div>
@@ -1649,9 +1918,38 @@
           <!-- Page Turn Animation Layer -->
           <div id="page-flip-layer"></div>
 
-          <!-- CENTER SPREAD CONTENT (100% FULL WIDTH — NO INTERNAL MARGINS) -->
+          <!-- CENTER SPREAD CONTENT -->
           <main class="spread-canvas" id="spread-canvas"></main>
         </div>
+      </div>
+
+      <!-- Animated 3D Front Cover Flap (Exact right half, hinged at exact center spine) -->
+      <div class="book-cover-flap" id="closed-book-trigger" aria-label="Tap cover to open My Habit Tracker">
+        <div class="cover-face cover-front-face">
+          <div class="cover-spine-band"></div>
+          <div class="cover-elastic"></div>
+          <div class="cover-inner-frame"></div>
+
+          <div class="gold-title-block">
+            <h1 class="gold-text">My Habit<br/>Tracker</h1>
+          </div>
+
+          <!-- Debossed Aged Gold & Sage Botanical Emblem -->
+          <svg class="cover-botanical" viewBox="0 0 180 130" fill="none">
+            <path d="M90 118 C90 88, 92 52, 90 22" stroke="#b69752" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M90 95 C68 88, 52 72, 46 56 C64 58, 80 70, 90 84" stroke="#8aa389" stroke-width="1.8" fill="rgba(138,163,137,0.12)"/>
+            <path d="M90 85 C112 78, 128 62, 134 46 C116 48, 100 60, 90 74" stroke="#8aa389" stroke-width="1.8" fill="rgba(138,163,137,0.12)"/>
+            <path d="M90 62 C72 52, 62 38, 60 24 C74 30, 84 42, 90 54" stroke="#b69752" stroke-width="1.6" fill="rgba(182,151,82,0.1)"/>
+            <path d="M90 54 C108 44, 118 30, 120 16 C106 22, 96 34, 90 46" stroke="#b69752" stroke-width="1.6" fill="rgba(182,151,82,0.1)"/>
+            <circle cx="90" cy="18" r="3.8" fill="#c7ab64"/>
+            <circle cx="44" cy="54" r="2.4" fill="#b69752"/>
+            <circle cx="136" cy="44" r="2.4" fill="#b69752"/>
+            <path d="M58 116 Q90 108 122 116" stroke="rgba(182,151,82,0.48)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+
+          <div class="cover-footer" id="cover-footer-actions"></div>
+        </div>
+        <div class="cover-face cover-back-face"></div>
       </div>
     </div>
   </div>
@@ -4480,6 +4778,658 @@
     ========================================================================= */
     loadData();
     initFirebaseIfConfigured();
+
+      /* =========================================================================
+       UPGRADE PATCH:
+       1. Dynamic Phone Viewport & Fullscreen (Fixes Browser Toolbar Clipping)
+       2. Seamless 3D Cover Open/Close Choreography (Zero Jump to Center)
+       3. Reliable Firebase Cross-Device Cloud Sync + Live Status + Test Button
+    ========================================================================= */
+    (function applyThreeGlitchFixes() {
+      const PATCH_CLIENT_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      let patchCloudSaveTimer = null;
+      let patchBookAnimating = false;
+
+      const syncState = {
+        configured: false,
+        authResolved: false,
+        ready: false,
+        initialPullDone: false,
+        pendingOpenAfterAuth: false,
+        auth: null,
+        db: null,
+        user: null,
+        unsub: null,
+        allowedEmail: '',
+        status: 'local', // 'local' | 'connecting' | 'saving' | 'synced' | 'error'
+        lastSyncedAt: 0,
+        lastError: ''
+      };
+
+      /* ---------- 1. EXACT VIEWPORT GEOMETRY & FULLSCREEN (FIX #2) ---------- */
+      window.syncBookGeometry = function syncBookGeometry() {
+        const vv = window.visualViewport;
+        const vw = Math.round(vv ? vv.width : window.innerWidth);
+        const vh = Math.round(vv ? vv.height : window.innerHeight);
+
+        const root = document.documentElement;
+        root.style.setProperty('--app-w', `${vw}px`);
+        root.style.setProperty('--app-h', `${vh}px`);
+
+        const isCompact = vh <= 520 || (vw <= 860 && vh <= 540);
+        const isUltraCompact = vh <= 395;
+        root.dataset.compact = isCompact ? 'true' : 'false';
+        root.dataset.ultraCompact = isUltraCompact ? 'true' : 'false';
+
+        let padTop, padBottom, padLeft, padRight, bookW, bookH;
+        if (isCompact) {
+          padTop = isUltraCompact ? 26 : 30;
+          padBottom = 6;
+          padLeft = 8;
+          padRight = 36;
+          bookW = Math.max(290, vw - padLeft - padRight);
+          bookH = Math.max(200, vh - padTop - padBottom);
+        } else {
+          padTop = 44;
+          padBottom = 22;
+          padLeft = 56;
+          padRight = 56;
+          const availW = Math.max(320, vw - padLeft - padRight);
+          const availH = Math.max(260, vh - padTop - padBottom);
+          bookH = Math.min(availH, 720);
+          bookW = Math.min(availW, 1180, Math.round(bookH * 1.68));
+          if (bookW < Math.min(availW, 920)) {
+            bookW = Math.min(availW, 1180);
+          }
+        }
+
+        root.style.setProperty('--book-w', `${Math.floor(bookW)}px`);
+        root.style.setProperty('--book-h', `${Math.floor(bookH)}px`);
+      };
+
+      window.toggleFullscreen = function toggleFullscreen() {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement) {
+          if (docEl.requestFullscreen) {
+            docEl.requestFullscreen().catch(() => {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      };
+
+      function updateFullscreenButton() {
+        const btn = document.getElementById('fullscreen-toggle-btn');
+        if (!btn) return;
+        const supported = !!document.documentElement.requestFullscreen;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        btn.style.display = (supported && !isStandalone) ? 'inline-flex' : 'none';
+        btn.textContent = document.fullscreenElement ? '⛶ Exit' : '⛶ Full';
+      }
+
+      window.addEventListener('resize', window.syncBookGeometry);
+      window.addEventListener('orientationchange', () => setTimeout(window.syncBookGeometry, 120));
+      document.addEventListener('fullscreenchange', () => {
+        updateFullscreenButton();
+        setTimeout(window.syncBookGeometry, 80);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', window.syncBookGeometry);
+        window.visualViewport.addEventListener('scroll', window.syncBookGeometry);
+      }
+
+      /* ---------- 2. SEAMLESS 3D BOOK OPENING & CLOSING (FIX #3) ---------- */
+      window.openNotebook = function openNotebook() {
+        if (patchBookAnimating || viewState.isOpen) return;
+
+        // Wait-for-auth guard: if cloud sync is configured, confirm Google session before opening
+        if (syncState.configured) {
+          if (!syncState.authResolved) {
+            syncState.pendingOpenAfterAuth = true;
+            showToast('Checking your Google sign-in...');
+            return;
+          }
+          if (!syncState.user) {
+            showToast('Please sign in with Google first to unlock your notebook.');
+            return;
+          }
+        }
+
+        const assembly = document.getElementById('book-assembly');
+        if (!assembly) return;
+
+        patchBookAnimating = true;
+        viewState.page = { type: 'index' };
+        if (typeof renderAll === 'function') renderAll();
+
+        // Force layout so the browser cleanly starts from book-state-closed
+        assembly.classList.remove('book-state-open', 'book-state-closing');
+        assembly.classList.add('book-state-closed');
+        void assembly.offsetWidth;
+
+        // Start smooth simultaneous spine-glide + cover flip (0deg -> -180deg)
+        assembly.classList.remove('book-state-closed');
+        assembly.classList.add('book-state-opening');
+
+        setTimeout(() => {
+          assembly.classList.remove('book-state-opening');
+          assembly.classList.add('book-state-open');
+          viewState.isOpen = true;
+          patchBookAnimating = false;
+          if (typeof renderAll === 'function') renderAll();
+        }, 850);
+      };
+
+      window.closeNotebook = function closeNotebook() {
+        if (patchBookAnimating || !viewState.isOpen) return;
+        const assembly = document.getElementById('book-assembly');
+        if (!assembly) return;
+
+        patchBookAnimating = true;
+
+        // Always reset to Start Menu on close (preserving your design preference)
+        viewState.page = { type: 'index' };
+        if (typeof renderAll === 'function') renderAll();
+
+        // Bring cover flap back visible at -180deg, then smoothly swing shut & glide to center
+        assembly.classList.remove('book-state-open');
+        assembly.classList.add('book-state-opening');
+        void assembly.offsetWidth;
+
+        requestAnimationFrame(() => {
+          assembly.classList.remove('book-state-opening');
+          assembly.classList.add('book-state-closing', 'book-state-closed');
+        });
+
+        setTimeout(() => {
+          assembly.classList.remove('book-state-closing');
+          viewState.isOpen = false;
+          patchBookAnimating = false;
+        }, 870);
+      };
+
+      // Bind click on the unified front cover flap
+      const coverTrigger = document.getElementById('closed-book-trigger');
+      if (coverTrigger) {
+        coverTrigger.onclick = function (e) {
+          if (e.target.closest('button')) return;
+          window.openNotebook();
+        };
+      }
+
+      /* ---------- 3. RELIABLE CROSS-DEVICE CLOUD SYNC (FIX #1) ---------- */
+      function ensureMeta() {
+        if (!appData) return;
+        if (!appData.meta || typeof appData.meta !== 'object') {
+          appData.meta = { updatedAt: 0, updatedBy: '', isStarterData: false };
+        }
+      }
+
+      function updateSyncPill() {
+        const pill = document.getElementById('cloud-sync-pill');
+        if (!pill) return;
+
+        if (!syncState.configured) {
+          pill.style.display = 'none';
+          return;
+        }
+
+        pill.style.display = 'inline-flex';
+        pill.classList.remove('sync-synced', 'sync-saving', 'sync-connecting', 'sync-error');
+
+        if (syncState.status === 'synced') {
+          pill.classList.add('sync-synced');
+          pill.textContent = '☁️ Synced';
+          pill.title = syncState.lastSyncedAt
+            ? `Synced at ${new Date(syncState.lastSyncedAt).toLocaleTimeString()}`
+            : 'Synced with Google Cloud';
+        } else if (syncState.status === 'saving') {
+          pill.classList.add('sync-saving');
+          pill.textContent = '⏳ Saving...';
+          pill.title = 'Saving changes to Google Cloud...';
+        } else if (syncState.status === 'connecting') {
+          pill.classList.add('sync-connecting');
+          pill.textContent = '☁️ Connecting...';
+          pill.title = 'Connecting to Firebase...';
+        } else if (syncState.status === 'error') {
+          pill.classList.add('sync-error');
+          pill.textContent = '⚠️ Sync Error';
+          pill.title = syncState.lastError || 'Cloud sync failed — click to view details';
+        } else {
+          pill.classList.add('sync-connecting');
+          pill.textContent = '☁️ Sign In';
+        }
+      }
+
+      function explainFirebaseError(err) {
+        const code = (err && err.code) ? String(err.code) : '';
+        const msg = (err && err.message) ? String(err.message) : String(err || 'Unknown error');
+        if (code.includes('permission-denied')) {
+          return 'Permission denied by Firestore Rules. Check Step 1: make sure your Firestore Rules use request.auth.token.email.lower() == "your-lowercase-email@gmail.com".';
+        }
+        if (code.includes('unavailable') || msg.toLowerCase().includes('offline')) {
+          return 'Device appears offline — saved locally and will sync when back online.';
+        }
+        if (code.includes('unauthorized-domain')) {
+          return 'Domain not authorized in Firebase Authentication → Settings → Authorized domains.';
+        }
+        return `${code ? code + ': ' : ''}${msg}`;
+      }
+
+      function getCloudDocRef() {
+        if (!syncState.db || !syncState.user) return null;
+        return syncState.db
+          .collection('users')
+          .doc(syncState.user.uid)
+          .collection('notebook')
+          .doc('state');
+      }
+
+      async function pushToCloudNow(showConfirmToast) {
+        if (!syncState.ready || !syncState.user || !syncState.db) return false;
+        const docRef = getCloudDocRef();
+        if (!docRef) return false;
+
+        ensureMeta();
+        syncState.status = 'saving';
+        updateSyncPill();
+
+        try {
+          // Plain JSON clone prevents any undefined values that Firestore rejects
+          const payload = JSON.parse(JSON.stringify(appData));
+          payload.meta = {
+            updatedAt: appData.meta.updatedAt || Date.now(),
+            updatedBy: PATCH_CLIENT_ID,
+            isStarterData: false
+          };
+
+          await docRef.set(payload);
+
+          syncState.status = 'synced';
+          syncState.lastSyncedAt = Date.now();
+          syncState.lastError = '';
+          updateSyncPill();
+          if (showConfirmToast) showToast('☁️ Cloud sync verified & saved!');
+          if (document.getElementById('settings-modal')?.classList.contains('open') && viewState.settingsTab === 'cloud') {
+            renderSettingsModal();
+          }
+          return true;
+        } catch (err) {
+          console.error('Cloud save failed:', err);
+          syncState.status = 'error';
+          syncState.lastError = explainFirebaseError(err);
+          updateSyncPill();
+          showToast('⚠️ Cloud save failed — click "⚠️ Sync Error" for details.');
+          if (document.getElementById('settings-modal')?.classList.contains('open') && viewState.settingsTab === 'cloud') {
+            renderSettingsModal();
+          }
+          return false;
+        }
+      }
+
+      function scheduleCloudSave() {
+        if (!syncState.ready || !syncState.user) return;
+        syncState.status = 'saving';
+        updateSyncPill();
+        clearTimeout(patchCloudSaveTimer);
+        patchCloudSaveTimer = setTimeout(() => {
+          pushToCloudNow(false);
+        }, 450);
+      }
+
+      // Override saveData() so every edit updates timestamps, saves locally immediately, and pushes reliably to cloud
+      window.saveData = function saveData(skipCloud) {
+        ensureMeta();
+        if (!skipCloud) {
+          appData.meta.updatedAt = Date.now();
+          appData.meta.updatedBy = PATCH_CLIENT_ID;
+          appData.meta.isStarterData = false;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          console.error('Local save error:', e);
+        }
+        if (!skipCloud && syncState.ready && syncState.user) {
+          scheduleCloudSave();
+        }
+      };
+
+      // Flush pending save immediately if you switch tabs or close your phone browser
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && patchCloudSaveTimer) {
+          clearTimeout(patchCloudSaveTimer);
+          patchCloudSaveTimer = null;
+          pushToCloudNow(false);
+        }
+      });
+
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+      }
+
+      function renderPatchedCoverFooter() {
+        const footer = document.getElementById('cover-footer-actions');
+        if (!footer) return;
+
+        if (!syncState.configured) {
+          footer.innerHTML = '';
+          return;
+        }
+
+        if (!syncState.authResolved) {
+          footer.innerHTML = `<div style="color:rgba(249,231,168,0.85); font-size:0.86rem;">☁️ Connecting to Google...</div>`;
+          return;
+        }
+
+        if (!syncState.user) {
+          footer.innerHTML = `
+            <button class="hand-pill-btn primary" style="background:rgba(250,244,230,0.95); color:#1d3c2e; border-color:#d8b24c;"
+                    onclick="event.stopPropagation(); patchedSignInWithGoogle()">
+              🔐 Sign in with Google to Unlock
+            </button>
+          `;
+          return;
+        }
+
+        footer.innerHTML = `
+          <div style="color:rgba(249,231,168,0.88); font-size:0.82rem; background:rgba(15,32,24,0.55); padding:3px 10px; border-radius:999px; border:1px solid rgba(216,178,76,0.35);">
+            ☁️ ${syncState.user.email}
+          </div>
+        `;
+      }
+
+      window.patchedSignInWithGoogle = async function patchedSignInWithGoogle() {
+        if (!syncState.auth) return;
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        try {
+          await syncState.auth.signInWithPopup(provider);
+        } catch (err) {
+          // Mobile Safari/Chrome often blocks popups — fall back smoothly to redirect login
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            await syncState.auth.signInWithRedirect(provider);
+          } else {
+            syncState.status = 'error';
+            syncState.lastError = explainFirebaseError(err);
+            updateSyncPill();
+            showToast('Sign-in error: ' + syncState.lastError);
+          }
+        }
+      };
+
+      window.testAndForceCloudSync = async function testAndForceCloudSync() {
+        if (!syncState.configured) {
+          showToast('Cloud sync is not configured yet.');
+          return;
+        }
+        if (!syncState.user) {
+          showToast('Please sign in with Google first.');
+          return;
+        }
+        await pushToCloudNow(true);
+      };
+
+      window.pullLatestFromCloud = async function pullLatestFromCloud() {
+        const docRef = getCloudDocRef();
+        if (!docRef) {
+          showToast('Sign in with Google first to pull cloud data.');
+          return;
+        }
+        try {
+          syncState.status = 'connecting';
+          updateSyncPill();
+          const snap = await docRef.get({ source: 'server' });
+          if (!snap.exists) {
+            showToast('No cloud backup found yet — pushing this device to cloud now...');
+            await pushToCloudNow(true);
+            return;
+          }
+          const remote = snap.data();
+          appData = typeof sanitizeData === 'function' ? sanitizeData(remote) : remote;
+          ensureMeta();
+          appData.meta.updatedAt = (remote.meta && remote.meta.updatedAt) ? remote.meta.updatedAt : Date.now();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          syncState.status = 'synced';
+          syncState.lastSyncedAt = Date.now();
+          syncState.lastError = '';
+          updateSyncPill();
+          if (typeof applyTypography === 'function') applyTypography();
+          if (typeof renderAll === 'function') renderAll();
+          showToast('☁️ Pulled latest notebook data from cloud!');
+        } catch (err) {
+          syncState.status = 'error';
+          syncState.lastError = explainFirebaseError(err);
+          updateSyncPill();
+          showToast('⚠️ Pull failed: ' + syncState.lastError);
+        }
+      };
+
+      async function initReliableFirebaseSync() {
+        let rawCfg = null;
+        try {
+          rawCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
+        } catch (e) {}
+
+        if (!rawCfg) {
+          syncState.configured = false;
+          syncState.authResolved = true;
+          syncState.status = 'local';
+          updateSyncPill();
+          renderPatchedCoverFooter();
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawCfg);
+        } catch (e) {
+          return;
+        }
+        if (!parsed || !parsed.config || !parsed.config.apiKey) return;
+
+        syncState.configured = true;
+        syncState.allowedEmail = (parsed.allowedEmail || '').trim().toLowerCase();
+        syncState.status = 'connecting';
+        updateSyncPill();
+        renderPatchedCoverFooter();
+
+        try {
+          const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+          await loadScriptOnce(base + 'firebase-app-compat.js');
+          await loadScriptOnce(base + 'firebase-auth-compat.js');
+          await loadScriptOnce(base + 'firebase-firestore-compat.js');
+
+          if (!firebase.apps.length) {
+            firebase.initializeApp(parsed.config);
+          }
+
+          syncState.auth = firebase.auth();
+          syncState.db = firebase.firestore();
+
+          // Handle redirect result if mobile used redirect sign-in
+          syncState.auth.getRedirectResult().catch((err) => {
+            if (err) {
+              syncState.status = 'error';
+              syncState.lastError = explainFirebaseError(err);
+              updateSyncPill();
+            }
+          });
+
+          syncState.auth.onAuthStateChanged(async (user) => {
+            syncState.authResolved = true;
+
+            if (syncState.unsub) {
+              syncState.unsub();
+              syncState.unsub = null;
+            }
+
+            if (!user) {
+              syncState.user = null;
+              syncState.ready = false;
+              syncState.status = 'local';
+              updateSyncPill();
+              renderPatchedCoverFooter();
+              return;
+            }
+
+            const email = (user.email || '').trim().toLowerCase();
+            if (syncState.allowedEmail && email !== syncState.allowedEmail) {
+              await syncState.auth.signOut();
+              syncState.user = null;
+              syncState.ready = false;
+              syncState.status = 'error';
+              syncState.lastError = `Signed in as ${email}, which does not match allowed email ${syncState.allowedEmail}.`;
+              updateSyncPill();
+              renderPatchedCoverFooter();
+              showToast('Access restricted to your personal Google email.');
+              return;
+            }
+
+            syncState.user = user;
+            syncState.ready = true;
+            syncState.status = 'connecting';
+            updateSyncPill();
+            renderPatchedCoverFooter();
+
+            const docRef = getCloudDocRef();
+            syncState.unsub = docRef.onSnapshot(
+              (snap) => {
+                // Ignore local unconfirmed echo writes
+                if (snap.metadata && snap.metadata.hasPendingWrites) return;
+
+                if (!snap.exists) {
+                  // First device ever connecting: push local data up to cloud
+                  syncState.initialPullDone = true;
+                  pushToCloudNow(false);
+                  return;
+                }
+
+                const remote = snap.data();
+                const remoteMeta = (remote && remote.meta) || {};
+                const remoteTime = Number(remoteMeta.updatedAt || 0);
+                ensureMeta();
+                const localTime = Number(appData.meta.updatedAt || 0);
+
+                // Ignore echo of our own device's write
+                if (remoteMeta.updatedBy === PATCH_CLIENT_ID && syncState.initialPullDone) {
+                  syncState.status = 'synced';
+                  syncState.lastSyncedAt = Date.now();
+                  syncState.lastError = '';
+                  updateSyncPill();
+                  return;
+                }
+
+                // Accept cloud data if it is newer, or on first pull when local has no edits yet
+                if (!syncState.initialPullDone || remoteTime >= localTime || localTime === 0) {
+                  syncState.initialPullDone = true;
+                  appData = typeof sanitizeData === 'function' ? sanitizeData(remote) : remote;
+                  ensureMeta();
+                  appData.meta.updatedAt = remoteTime || Date.now();
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                  if (typeof applyTypography === 'function') applyTypography();
+                  if (typeof renderAll === 'function') renderAll();
+                } else {
+                  // Local has newer offline edits -> push them up
+                  syncState.initialPullDone = true;
+                  pushToCloudNow(false);
+                }
+
+                syncState.status = 'synced';
+                syncState.lastSyncedAt = Date.now();
+                syncState.lastError = '';
+                updateSyncPill();
+              },
+              (err) => {
+                console.error('Firestore listener error:', err);
+                syncState.status = 'error';
+                syncState.lastError = explainFirebaseError(err);
+                updateSyncPill();
+                showToast('⚠️ Cloud sync blocked — click "⚠️ Sync Error" for details.');
+              }
+            );
+
+            // If user tapped the cover while auth was still checking, open smoothly now
+            if (syncState.pendingOpenAfterAuth) {
+              syncState.pendingOpenAfterAuth = false;
+              window.openNotebook();
+            }
+          });
+        } catch (err) {
+          console.error('Firebase init failed:', err);
+          syncState.authResolved = true;
+          syncState.status = 'error';
+          syncState.lastError = explainFirebaseError(err);
+          updateSyncPill();
+          renderPatchedCoverFooter();
+        }
+      }
+
+      // Enhance openSettingsModal so clicking the top Cloud Sync pill jumps straight to the Cloud tab
+      const origOpenSettings = window.openSettingsModal;
+      window.openSettingsModal = function openSettingsModal(tab) {
+        if (tab) viewState.settingsTab = tab;
+        if (typeof origOpenSettings === 'function') {
+          origOpenSettings();
+        } else {
+          document.getElementById('settings-modal')?.classList.add('open');
+        }
+        document.querySelectorAll('.settings-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === viewState.settingsTab);
+        });
+        if (typeof renderSettingsModal === 'function') renderSettingsModal();
+      };
+
+      // Inject live Cloud Sync status banner + Sync Now / Pull buttons inside Settings → Free Cloud Sync
+      const origRenderSettings = window.renderSettingsModal;
+      if (typeof origRenderSettings === 'function') {
+        window.renderSettingsModal = function renderSettingsModal() {
+          origRenderSettings();
+          if (viewState.settingsTab !== 'cloud') return;
+          const body = document.getElementById('settings-body');
+          if (!body) return;
+
+          const statusBox = document.createElement('div');
+          statusBox.style.cssText = 'padding:12px 14px; border-radius:10px; margin-bottom:14px; border:1.5px solid rgba(29,60,46,0.28); background:#f5efe0;';
+
+          const statusLabel = syncState.status === 'synced'
+            ? `✅ Connected & Synced (${syncState.lastSyncedAt ? new Date(syncState.lastSyncedAt).toLocaleTimeString() : 'just now'})`
+            : syncState.status === 'saving'
+              ? '⏳ Saving changes to cloud...'
+              : syncState.status === 'error'
+                ? '⚠️ Sync Error'
+                : syncState.configured
+                  ? '☁️ Configured — waiting for Google sign-in'
+                  : '💾 Local-only mode (not connected to cloud yet)';
+
+          statusBox.innerHTML = `
+            <div style="font-weight:700; margin-bottom:4px; color:${syncState.status === 'error' ? '#9a2424' : '#1d3c2e'};">${statusLabel}</div>
+            ${syncState.user ? `<div style="font-size:0.86rem; color:#5c574d; margin-bottom:6px;">Signed in as: <strong>${syncState.user.email}</strong></div>` : ''}
+            ${syncState.lastError ? `<div style="font-size:0.84rem; color:#9a2424; background:#fde8e8; padding:8px; border-radius:8px; margin:6px 0 8px;">${syncState.lastError}</div>` : ''}
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+              ${syncState.configured && !syncState.user ? `<button class="hand-pill-btn primary" onclick="patchedSignInWithGoogle()">🔐 Sign in with Google</button>` : ''}
+              ${syncState.user ? `<button class="hand-pill-btn primary" onclick="testAndForceCloudSync()">🔄 Sync Now / Test Connection</button>` : ''}
+              ${syncState.user ? `<button class="hand-pill-btn" onclick="pullLatestFromCloud()">⬇️ Pull Latest from Cloud</button>` : ''}
+            </div>
+          `;
+          body.prepend(statusBox);
+        };
+      }
+
+      // Run immediately on startup
+      window.syncBookGeometry();
+      updateFullscreenButton();
+      initReliableFirebaseSync();
+    })();
+
   </script>
 </body>
 </html>
