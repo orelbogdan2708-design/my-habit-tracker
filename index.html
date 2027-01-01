@@ -4779,14 +4779,32 @@
     loadData();
     initFirebaseIfConfigured();
 
-      /* =========================================================================
-       UPGRADE PATCH:
-       1. Dynamic Phone Viewport & Fullscreen (Fixes Browser Toolbar Clipping)
-       2. Seamless 3D Cover Open/Close Choreography (Zero Jump to Center)
-       3. Reliable Firebase Cross-Device Cloud Sync + Live Status + Test Button
+  </script>
+
+  <script>
+    /* =========================================================================
+       CRASH-PROOF CLOUD SYNC, PHONE FIT & SEAMLESS COVER ENGINE (SEPARATE SCRIPT)
+       Runs reliably even if an earlier script line failed, never hides sync status,
+       and waits properly for Firebase SDKs to finish loading.
     ========================================================================= */
-    (function applyThreeGlitchFixes() {
+    (function bootReliableHabitTrackerPatch() {
+      // >>> RECOMMENDED: Fill these two lines once so ALL devices & Home Screen icons auto-connect! <<<
+      const HARDCODED_CLOUD = {
+        allowedEmail: "orelbogdan2708@gmail.com", // e.g. "yourname@gmail.com" (all lowercase)
+        config: {
+  "apiKey": "AIzaSyA4OTSSwF6-6OmIkmKhQlYEBcJf2P82rv0",
+  "authDomain": "my-habit-tracker-63f68.firebaseapp.com",
+  "projectId": "my-habit-tracker-63f68",
+  "storageBucket": "my-habit-tracker-63f68.firebasestorage.app",
+  "messagingSenderId": "878982080654",
+  "appId": "1:878982080654:web:ee587137cb6b14725241df"
+}      // e.g. { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." }
+      };
+
       const PATCH_CLIENT_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      const SAFE_STORAGE_KEY = (typeof STORAGE_KEY !== 'undefined') ? STORAGE_KEY : 'my_habit_tracker_2027_v3_data';
+      const SAFE_CLOUD_KEY = (typeof CLOUD_CONFIG_KEY !== 'undefined') ? CLOUD_CONFIG_KEY : 'my_habit_tracker_v1_firebase_cfg';
+
       let patchCloudSaveTimer = null;
       let patchBookAnimating = false;
 
@@ -4801,12 +4819,25 @@
         user: null,
         unsub: null,
         allowedEmail: '',
-        status: 'local', // 'local' | 'connecting' | 'saving' | 'synced' | 'error'
+        status: 'local', // 'local' | 'signed-out' | 'connecting' | 'saving' | 'synced' | 'error'
         lastSyncedAt: 0,
         lastError: ''
       };
 
-      /* ---------- 1. EXACT VIEWPORT GEOMETRY & FULLSCREEN (FIX #2) ---------- */
+      function safeToast(msg) {
+        if (typeof showToast === 'function') {
+          showToast(msg);
+          return;
+        }
+        const el = document.getElementById('status-toast');
+        if (el) {
+          el.textContent = msg;
+          el.classList.add('show');
+          setTimeout(() => el.classList.remove('show'), 3200);
+        }
+      }
+
+      /* ---------- 1. EXACT VIEWPORT GEOMETRY & FULLSCREEN ---------- */
       window.syncBookGeometry = function syncBookGeometry() {
         const vv = window.visualViewport;
         const vw = Math.round(vv ? vv.width : window.innerWidth);
@@ -4821,26 +4852,17 @@
         root.dataset.compact = isCompact ? 'true' : 'false';
         root.dataset.ultraCompact = isUltraCompact ? 'true' : 'false';
 
-        let padTop, padBottom, padLeft, padRight, bookW, bookH;
+        let bookW, bookH;
         if (isCompact) {
-          padTop = isUltraCompact ? 26 : 30;
-          padBottom = 6;
-          padLeft = 8;
-          padRight = 36;
-          bookW = Math.max(290, vw - padLeft - padRight);
-          bookH = Math.max(200, vh - padTop - padBottom);
+          const padTop = isUltraCompact ? 26 : 30;
+          bookW = Math.max(290, vw - 44);
+          bookH = Math.max(200, vh - padTop - 6);
         } else {
-          padTop = 44;
-          padBottom = 22;
-          padLeft = 56;
-          padRight = 56;
-          const availW = Math.max(320, vw - padLeft - padRight);
-          const availH = Math.max(260, vh - padTop - padBottom);
+          const availW = Math.max(320, vw - 112);
+          const availH = Math.max(260, vh - 66);
           bookH = Math.min(availH, 720);
           bookW = Math.min(availW, 1180, Math.round(bookH * 1.68));
-          if (bookW < Math.min(availW, 920)) {
-            bookW = Math.min(availW, 1180);
-          }
+          if (bookW < Math.min(availW, 920)) bookW = Math.min(availW, 1180);
         }
 
         root.style.setProperty('--book-w', `${Math.floor(bookW)}px`);
@@ -4850,9 +4872,7 @@
       window.toggleFullscreen = function toggleFullscreen() {
         const docEl = document.documentElement;
         if (!document.fullscreenElement) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(() => {});
-          }
+          if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
         } else if (document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
@@ -4878,19 +4898,18 @@
         window.visualViewport.addEventListener('scroll', window.syncBookGeometry);
       }
 
-      /* ---------- 2. SEAMLESS 3D BOOK OPENING & CLOSING (FIX #3) ---------- */
+      /* ---------- 2. SEAMLESS 3D COVER OPENING & CLOSING ---------- */
       window.openNotebook = function openNotebook() {
-        if (patchBookAnimating || viewState.isOpen) return;
+        if (patchBookAnimating || (typeof viewState !== 'undefined' && viewState.isOpen)) return;
 
-        // Wait-for-auth guard: if cloud sync is configured, confirm Google session before opening
         if (syncState.configured) {
           if (!syncState.authResolved) {
             syncState.pendingOpenAfterAuth = true;
-            showToast('Checking your Google sign-in...');
+            safeToast('Checking your Google sign-in...');
             return;
           }
           if (!syncState.user) {
-            showToast('Please sign in with Google first to unlock your notebook.');
+            safeToast('Tap "Sign in with Google" on the cover first.');
             return;
           }
         }
@@ -4899,39 +4918,34 @@
         if (!assembly) return;
 
         patchBookAnimating = true;
-        viewState.page = { type: 'index' };
+        if (typeof viewState !== 'undefined') viewState.page = { type: 'index' };
         if (typeof renderAll === 'function') renderAll();
 
-        // Force layout so the browser cleanly starts from book-state-closed
         assembly.classList.remove('book-state-open', 'book-state-closing');
         assembly.classList.add('book-state-closed');
         void assembly.offsetWidth;
 
-        // Start smooth simultaneous spine-glide + cover flip (0deg -> -180deg)
         assembly.classList.remove('book-state-closed');
         assembly.classList.add('book-state-opening');
 
         setTimeout(() => {
           assembly.classList.remove('book-state-opening');
           assembly.classList.add('book-state-open');
-          viewState.isOpen = true;
+          if (typeof viewState !== 'undefined') viewState.isOpen = true;
           patchBookAnimating = false;
           if (typeof renderAll === 'function') renderAll();
         }, 850);
       };
 
       window.closeNotebook = function closeNotebook() {
-        if (patchBookAnimating || !viewState.isOpen) return;
+        if (patchBookAnimating || (typeof viewState !== 'undefined' && !viewState.isOpen)) return;
         const assembly = document.getElementById('book-assembly');
         if (!assembly) return;
 
         patchBookAnimating = true;
-
-        // Always reset to Start Menu on close (preserving your design preference)
-        viewState.page = { type: 'index' };
+        if (typeof viewState !== 'undefined') viewState.page = { type: 'index' };
         if (typeof renderAll === 'function') renderAll();
 
-        // Bring cover flap back visible at -180deg, then smoothly swing shut & glide to center
         assembly.classList.remove('book-state-open');
         assembly.classList.add('book-state-opening');
         void assembly.offsetWidth;
@@ -4943,12 +4957,11 @@
 
         setTimeout(() => {
           assembly.classList.remove('book-state-closing');
-          viewState.isOpen = false;
+          if (typeof viewState !== 'undefined') viewState.isOpen = false;
           patchBookAnimating = false;
         }, 870);
       };
 
-      // Bind click on the unified front cover flap
       const coverTrigger = document.getElementById('closed-book-trigger');
       if (coverTrigger) {
         coverTrigger.onclick = function (e) {
@@ -4957,11 +4970,35 @@
         };
       }
 
-      /* ---------- 3. RELIABLE CROSS-DEVICE CLOUD SYNC (FIX #1) ---------- */
+      /* ---------- 3. ALWAYS-VISIBLE STATUS PILL & RELIABLE FIREBASE SYNC ---------- */
       function ensureMeta() {
-        if (!appData) return;
+        if (typeof appData === 'undefined' || !appData) return;
         if (!appData.meta || typeof appData.meta !== 'object') {
           appData.meta = { updatedAt: 0, updatedBy: '', isStarterData: false };
+        }
+      }
+
+      function getResolvedCloudConfig() {
+        if (HARDCODED_CLOUD.config && HARDCODED_CLOUD.config.apiKey) {
+          return {
+            allowedEmail: (HARDCODED_CLOUD.allowedEmail || '').trim().toLowerCase(),
+            config: HARDCODED_CLOUD.config
+          };
+        }
+        let raw = null;
+        try { raw = localStorage.getItem(SAFE_CLOUD_KEY); } catch (e) {}
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed) return null;
+          const cfg = parsed.config || parsed.firebaseConfig || (parsed.apiKey ? parsed : null);
+          if (!cfg || !cfg.apiKey) return null;
+          return {
+            allowedEmail: (parsed.allowedEmail || parsed.email || '').trim().toLowerCase(),
+            config: cfg
+          };
+        } catch (e) {
+          return null;
         }
       }
 
@@ -4969,13 +5006,15 @@
         const pill = document.getElementById('cloud-sync-pill');
         if (!pill) return;
 
-        if (!syncState.configured) {
-          pill.style.display = 'none';
-          return;
-        }
-
+        // ALWAYS visible so you always know the exact sync state!
         pill.style.display = 'inline-flex';
         pill.classList.remove('sync-synced', 'sync-saving', 'sync-connecting', 'sync-error');
+
+        if (!syncState.configured) {
+          pill.textContent = '💾 Local Only';
+          pill.title = 'Cloud sync not configured on this device — click to set up';
+          return;
+        }
 
         if (syncState.status === 'synced') {
           pill.classList.add('sync-synced');
@@ -4986,7 +5025,7 @@
         } else if (syncState.status === 'saving') {
           pill.classList.add('sync-saving');
           pill.textContent = '⏳ Saving...';
-          pill.title = 'Saving changes to Google Cloud...';
+          pill.title = 'Uploading changes to Google Cloud...';
         } else if (syncState.status === 'connecting') {
           pill.classList.add('sync-connecting');
           pill.textContent = '☁️ Connecting...';
@@ -4994,10 +5033,11 @@
         } else if (syncState.status === 'error') {
           pill.classList.add('sync-error');
           pill.textContent = '⚠️ Sync Error';
-          pill.title = syncState.lastError || 'Cloud sync failed — click to view details';
+          pill.title = syncState.lastError || 'Cloud sync failed — click to see why';
         } else {
-          pill.classList.add('sync-connecting');
-          pill.textContent = '☁️ Sign In';
+          pill.classList.add('sync-saving');
+          pill.textContent = '🔐 Sign In';
+          pill.title = 'Sign in with Google to sync across devices';
         }
       }
 
@@ -5005,13 +5045,13 @@
         const code = (err && err.code) ? String(err.code) : '';
         const msg = (err && err.message) ? String(err.message) : String(err || 'Unknown error');
         if (code.includes('permission-denied')) {
-          return 'Permission denied by Firestore Rules. Check Step 1: make sure your Firestore Rules use request.auth.token.email.lower() == "your-lowercase-email@gmail.com".';
+          return 'Permission denied by Firestore Rules. Open Firebase → Firestore → Rules and make sure request.auth.token.email.lower() == "your-lowercase-email@gmail.com" is published.';
         }
         if (code.includes('unavailable') || msg.toLowerCase().includes('offline')) {
-          return 'Device appears offline — saved locally and will sync when back online.';
+          return 'Device appears offline — changes saved locally and will sync when back online.';
         }
         if (code.includes('unauthorized-domain')) {
-          return 'Domain not authorized in Firebase Authentication → Settings → Authorized domains.';
+          return 'Website domain is not listed in Firebase → Authentication → Settings → Authorized domains.';
         }
         return `${code ? code + ': ' : ''}${msg}`;
       }
@@ -5026,7 +5066,7 @@
       }
 
       async function pushToCloudNow(showConfirmToast) {
-        if (!syncState.ready || !syncState.user || !syncState.db) return false;
+        if (!syncState.ready || !syncState.user || !syncState.db || typeof appData === 'undefined') return false;
         const docRef = getCloudDocRef();
         if (!docRef) return false;
 
@@ -5035,7 +5075,6 @@
         updateSyncPill();
 
         try {
-          // Plain JSON clone prevents any undefined values that Firestore rejects
           const payload = JSON.parse(JSON.stringify(appData));
           payload.meta = {
             updatedAt: appData.meta.updatedAt || Date.now(),
@@ -5049,20 +5088,16 @@
           syncState.lastSyncedAt = Date.now();
           syncState.lastError = '';
           updateSyncPill();
-          if (showConfirmToast) showToast('☁️ Cloud sync verified & saved!');
-          if (document.getElementById('settings-modal')?.classList.contains('open') && viewState.settingsTab === 'cloud') {
-            renderSettingsModal();
-          }
+          if (showConfirmToast) safeToast('☁️ Cloud sync verified & saved!');
+          refreshCloudSettingsIfOpen();
           return true;
         } catch (err) {
           console.error('Cloud save failed:', err);
           syncState.status = 'error';
           syncState.lastError = explainFirebaseError(err);
           updateSyncPill();
-          showToast('⚠️ Cloud save failed — click "⚠️ Sync Error" for details.');
-          if (document.getElementById('settings-modal')?.classList.contains('open') && viewState.settingsTab === 'cloud') {
-            renderSettingsModal();
-          }
+          safeToast('⚠️ Cloud save failed — click "⚠️ Sync Error" for details.');
+          refreshCloudSettingsIfOpen();
           return false;
         }
       }
@@ -5072,21 +5107,18 @@
         syncState.status = 'saving';
         updateSyncPill();
         clearTimeout(patchCloudSaveTimer);
-        patchCloudSaveTimer = setTimeout(() => {
-          pushToCloudNow(false);
-        }, 450);
+        patchCloudSaveTimer = setTimeout(() => pushToCloudNow(false), 400);
       }
 
-      // Override saveData() so every edit updates timestamps, saves locally immediately, and pushes reliably to cloud
       window.saveData = function saveData(skipCloud) {
         ensureMeta();
-        if (!skipCloud) {
+        if (!skipCloud && typeof appData !== 'undefined' && appData) {
           appData.meta.updatedAt = Date.now();
           appData.meta.updatedBy = PATCH_CLIENT_ID;
           appData.meta.isStarterData = false;
         }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          localStorage.setItem(SAFE_STORAGE_KEY, JSON.stringify(appData));
         } catch (e) {
           console.error('Local save error:', e);
         }
@@ -5095,7 +5127,6 @@
         }
       };
 
-      // Flush pending save immediately if you switch tabs or close your phone browser
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && patchCloudSaveTimer) {
           clearTimeout(patchCloudSaveTimer);
@@ -5104,16 +5135,41 @@
         }
       });
 
-      function loadScriptOnce(src) {
+      function waitForCondition(checkFn, timeoutMs = 15000) {
         return new Promise((resolve, reject) => {
-          if (document.querySelector(`script[src="${src}"]`)) return resolve();
-          const s = document.createElement('script');
-          s.src = src;
-          s.async = true;
-          s.onload = resolve;
-          s.onerror = () => reject(new Error('Failed to load ' + src));
-          document.head.appendChild(s);
+          if (checkFn()) return resolve();
+          const start = Date.now();
+          const timer = setInterval(() => {
+            if (checkFn()) {
+              clearInterval(timer);
+              resolve();
+            } else if (Date.now() - start > timeoutMs) {
+              clearInterval(timer);
+              reject(new Error('Timed out loading Firebase scripts. Check internet connection or ad-blocker.'));
+            }
+          }, 80);
         });
+      }
+
+      async function loadFirebaseSdkSafely() {
+        const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        const ensureTag = (src) => {
+          if (!document.querySelector(`script[src="${src}"]`)) {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = false;
+            document.head.appendChild(s);
+          }
+        };
+
+        if (typeof window.firebase === 'undefined') ensureTag(base + 'firebase-app-compat.js');
+        await waitForCondition(() => typeof window.firebase !== 'undefined');
+
+        if (typeof window.firebase.auth !== 'function') ensureTag(base + 'firebase-auth-compat.js');
+        await waitForCondition(() => typeof window.firebase.auth === 'function');
+
+        if (typeof window.firebase.firestore !== 'function') ensureTag(base + 'firebase-firestore-compat.js');
+        await waitForCondition(() => typeof window.firebase.firestore === 'function');
       }
 
       function renderPatchedCoverFooter() {
@@ -5124,12 +5180,10 @@
           footer.innerHTML = '';
           return;
         }
-
         if (!syncState.authResolved) {
-          footer.innerHTML = `<div style="color:rgba(249,231,168,0.85); font-size:0.86rem;">☁️ Connecting to Google...</div>`;
+          footer.innerHTML = `<div style="color:rgba(249,231,168,0.88); font-size:0.86rem;">☁️ Connecting to Google...</div>`;
           return;
         }
-
         if (!syncState.user) {
           footer.innerHTML = `
             <button class="hand-pill-btn primary" style="background:rgba(250,244,230,0.95); color:#1d3c2e; border-color:#d8b24c;"
@@ -5139,57 +5193,50 @@
           `;
           return;
         }
-
         footer.innerHTML = `
-          <div style="color:rgba(249,231,168,0.88); font-size:0.82rem; background:rgba(15,32,24,0.55); padding:3px 10px; border-radius:999px; border:1px solid rgba(216,178,76,0.35);">
+          <div style="color:rgba(249,231,168,0.9); font-size:0.82rem; background:rgba(15,32,24,0.58); padding:3px 10px; border-radius:999px; border:1px solid rgba(216,178,76,0.38);">
             ☁️ ${syncState.user.email}
           </div>
         `;
       }
 
       window.patchedSignInWithGoogle = async function patchedSignInWithGoogle() {
-        if (!syncState.auth) return;
+        if (!syncState.auth) {
+          safeToast('Still connecting to Firebase — try again in 2 seconds.');
+          return;
+        }
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
           await syncState.auth.signInWithPopup(provider);
         } catch (err) {
-          // Mobile Safari/Chrome often blocks popups — fall back smoothly to redirect login
           if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
             await syncState.auth.signInWithRedirect(provider);
           } else {
             syncState.status = 'error';
             syncState.lastError = explainFirebaseError(err);
             updateSyncPill();
-            showToast('Sign-in error: ' + syncState.lastError);
+            safeToast('Sign-in error: ' + syncState.lastError);
+            refreshCloudSettingsIfOpen();
           }
         }
       };
 
       window.testAndForceCloudSync = async function testAndForceCloudSync() {
-        if (!syncState.configured) {
-          showToast('Cloud sync is not configured yet.');
-          return;
-        }
-        if (!syncState.user) {
-          showToast('Please sign in with Google first.');
-          return;
-        }
+        if (!syncState.configured) return safeToast('Cloud sync is not configured yet.');
+        if (!syncState.user) return safeToast('Please sign in with Google first.');
         await pushToCloudNow(true);
       };
 
       window.pullLatestFromCloud = async function pullLatestFromCloud() {
         const docRef = getCloudDocRef();
-        if (!docRef) {
-          showToast('Sign in with Google first to pull cloud data.');
-          return;
-        }
+        if (!docRef) return safeToast('Sign in with Google first.');
         try {
           syncState.status = 'connecting';
           updateSyncPill();
           const snap = await docRef.get({ source: 'server' });
           if (!snap.exists) {
-            showToast('No cloud backup found yet — pushing this device to cloud now...');
+            safeToast('No cloud backup exists yet — uploading this device now...');
             await pushToCloudNow(true);
             return;
           }
@@ -5197,29 +5244,27 @@
           appData = typeof sanitizeData === 'function' ? sanitizeData(remote) : remote;
           ensureMeta();
           appData.meta.updatedAt = (remote.meta && remote.meta.updatedAt) ? remote.meta.updatedAt : Date.now();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+          localStorage.setItem(SAFE_STORAGE_KEY, JSON.stringify(appData));
           syncState.status = 'synced';
           syncState.lastSyncedAt = Date.now();
           syncState.lastError = '';
           updateSyncPill();
           if (typeof applyTypography === 'function') applyTypography();
           if (typeof renderAll === 'function') renderAll();
-          showToast('☁️ Pulled latest notebook data from cloud!');
+          safeToast('☁️ Pulled latest notebook from cloud!');
+          refreshCloudSettingsIfOpen();
         } catch (err) {
           syncState.status = 'error';
           syncState.lastError = explainFirebaseError(err);
           updateSyncPill();
-          showToast('⚠️ Pull failed: ' + syncState.lastError);
+          safeToast('⚠️ Pull failed: ' + syncState.lastError);
+          refreshCloudSettingsIfOpen();
         }
       };
 
       async function initReliableFirebaseSync() {
-        let rawCfg = null;
-        try {
-          rawCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
-        } catch (e) {}
-
-        if (!rawCfg) {
+        const resolved = getResolvedCloudConfig();
+        if (!resolved) {
           syncState.configured = false;
           syncState.authResolved = true;
           syncState.status = 'local';
@@ -5228,34 +5273,22 @@
           return;
         }
 
-        let parsed;
-        try {
-          parsed = JSON.parse(rawCfg);
-        } catch (e) {
-          return;
-        }
-        if (!parsed || !parsed.config || !parsed.config.apiKey) return;
-
         syncState.configured = true;
-        syncState.allowedEmail = (parsed.allowedEmail || '').trim().toLowerCase();
+        syncState.allowedEmail = resolved.allowedEmail;
         syncState.status = 'connecting';
         updateSyncPill();
         renderPatchedCoverFooter();
 
         try {
-          const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-          await loadScriptOnce(base + 'firebase-app-compat.js');
-          await loadScriptOnce(base + 'firebase-auth-compat.js');
-          await loadScriptOnce(base + 'firebase-firestore-compat.js');
+          await loadFirebaseSdkSafely();
 
           if (!firebase.apps.length) {
-            firebase.initializeApp(parsed.config);
+            firebase.initializeApp(resolved.config);
           }
 
           syncState.auth = firebase.auth();
           syncState.db = firebase.firestore();
 
-          // Handle redirect result if mobile used redirect sign-in
           syncState.auth.getRedirectResult().catch((err) => {
             if (err) {
               syncState.status = 'error';
@@ -5275,9 +5308,10 @@
             if (!user) {
               syncState.user = null;
               syncState.ready = false;
-              syncState.status = 'local';
+              syncState.status = 'signed-out';
               updateSyncPill();
               renderPatchedCoverFooter();
+              refreshCloudSettingsIfOpen();
               return;
             }
 
@@ -5290,7 +5324,7 @@
               syncState.lastError = `Signed in as ${email}, which does not match allowed email ${syncState.allowedEmail}.`;
               updateSyncPill();
               renderPatchedCoverFooter();
-              showToast('Access restricted to your personal Google email.');
+              safeToast('Access restricted to your personal Google email.');
               return;
             }
 
@@ -5303,11 +5337,9 @@
             const docRef = getCloudDocRef();
             syncState.unsub = docRef.onSnapshot(
               (snap) => {
-                // Ignore local unconfirmed echo writes
                 if (snap.metadata && snap.metadata.hasPendingWrites) return;
 
                 if (!snap.exists) {
-                  // First device ever connecting: push local data up to cloud
                   syncState.initialPullDone = true;
                   pushToCloudNow(false);
                   return;
@@ -5319,26 +5351,24 @@
                 ensureMeta();
                 const localTime = Number(appData.meta.updatedAt || 0);
 
-                // Ignore echo of our own device's write
                 if (remoteMeta.updatedBy === PATCH_CLIENT_ID && syncState.initialPullDone) {
                   syncState.status = 'synced';
                   syncState.lastSyncedAt = Date.now();
                   syncState.lastError = '';
                   updateSyncPill();
+                  refreshCloudSettingsIfOpen();
                   return;
                 }
 
-                // Accept cloud data if it is newer, or on first pull when local has no edits yet
                 if (!syncState.initialPullDone || remoteTime >= localTime || localTime === 0) {
                   syncState.initialPullDone = true;
                   appData = typeof sanitizeData === 'function' ? sanitizeData(remote) : remote;
                   ensureMeta();
                   appData.meta.updatedAt = remoteTime || Date.now();
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                  localStorage.setItem(SAFE_STORAGE_KEY, JSON.stringify(appData));
                   if (typeof applyTypography === 'function') applyTypography();
                   if (typeof renderAll === 'function') renderAll();
                 } else {
-                  // Local has newer offline edits -> push them up
                   syncState.initialPullDone = true;
                   pushToCloudNow(false);
                 }
@@ -5347,17 +5377,18 @@
                 syncState.lastSyncedAt = Date.now();
                 syncState.lastError = '';
                 updateSyncPill();
+                refreshCloudSettingsIfOpen();
               },
               (err) => {
                 console.error('Firestore listener error:', err);
                 syncState.status = 'error';
                 syncState.lastError = explainFirebaseError(err);
                 updateSyncPill();
-                showToast('⚠️ Cloud sync blocked — click "⚠️ Sync Error" for details.');
+                safeToast('⚠️ Cloud sync error — click "⚠️ Sync Error" for details.');
+                refreshCloudSettingsIfOpen();
               }
             );
 
-            // If user tapped the cover while auth was still checking, open smoothly now
             if (syncState.pendingOpenAfterAuth) {
               syncState.pendingOpenAfterAuth = false;
               window.openNotebook();
@@ -5370,13 +5401,20 @@
           syncState.lastError = explainFirebaseError(err);
           updateSyncPill();
           renderPatchedCoverFooter();
+          refreshCloudSettingsIfOpen();
         }
       }
 
-      // Enhance openSettingsModal so clicking the top Cloud Sync pill jumps straight to the Cloud tab
+      function refreshCloudSettingsIfOpen() {
+        const modal = document.getElementById('settings-modal');
+        if (modal && modal.classList.contains('open') && typeof viewState !== 'undefined' && viewState.settingsTab === 'cloud') {
+          if (typeof window.renderSettingsModal === 'function') window.renderSettingsModal();
+        }
+      }
+
       const origOpenSettings = window.openSettingsModal;
       window.openSettingsModal = function openSettingsModal(tab) {
-        if (tab) viewState.settingsTab = tab;
+        if (tab && typeof viewState !== 'undefined') viewState.settingsTab = tab;
         if (typeof origOpenSettings === 'function') {
           origOpenSettings();
         } else {
@@ -5385,15 +5423,14 @@
         document.querySelectorAll('.settings-tab').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === viewState.settingsTab);
         });
-        if (typeof renderSettingsModal === 'function') renderSettingsModal();
+        if (typeof window.renderSettingsModal === 'function') window.renderSettingsModal();
       };
 
-      // Inject live Cloud Sync status banner + Sync Now / Pull buttons inside Settings → Free Cloud Sync
       const origRenderSettings = window.renderSettingsModal;
       if (typeof origRenderSettings === 'function') {
         window.renderSettingsModal = function renderSettingsModal() {
           origRenderSettings();
-          if (viewState.settingsTab !== 'cloud') return;
+          if (typeof viewState === 'undefined' || viewState.settingsTab !== 'cloud') return;
           const body = document.getElementById('settings-body');
           if (!body) return;
 
@@ -5407,12 +5444,12 @@
               : syncState.status === 'error'
                 ? '⚠️ Sync Error'
                 : syncState.configured
-                  ? '☁️ Configured — waiting for Google sign-in'
-                  : '💾 Local-only mode (not connected to cloud yet)';
+                  ? '🔐 Configured — sign in with Google to sync'
+                  : '💾 Local-only mode (not connected to cloud on this device)';
 
           statusBox.innerHTML = `
             <div style="font-weight:700; margin-bottom:4px; color:${syncState.status === 'error' ? '#9a2424' : '#1d3c2e'};">${statusLabel}</div>
-            ${syncState.user ? `<div style="font-size:0.86rem; color:#5c574d; margin-bottom:6px;">Signed in as: <strong>${syncState.user.email}</strong></div>` : ''}
+            ${syncState.user ? `<div style="font-size:0.84rem; color:#5c574d; margin-bottom:4px;">Account: <strong>${syncState.user.email}</strong> &nbsp;|&nbsp; ID: <code style="font-size:0.78rem;">${syncState.user.uid.slice(0, 8)}…</code></div>` : ''}
             ${syncState.lastError ? `<div style="font-size:0.84rem; color:#9a2424; background:#fde8e8; padding:8px; border-radius:8px; margin:6px 0 8px;">${syncState.lastError}</div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
               ${syncState.configured && !syncState.user ? `<button class="hand-pill-btn primary" onclick="patchedSignInWithGoogle()">🔐 Sign in with Google</button>` : ''}
@@ -5424,12 +5461,12 @@
         };
       }
 
-      // Run immediately on startup
       window.syncBookGeometry();
       updateFullscreenButton();
       initReliableFirebaseSync();
     })();
-
   </script>
+
+  
 </body>
 </html>
