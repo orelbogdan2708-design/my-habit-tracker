@@ -1848,9 +1848,525 @@
     html[data-ultra-compact="true"] .top-year-bar {
       top: -22px;
     }
+        /* ==================== SUNLIT WOODEN DESK & CLUTTERED STATIONERY SCENE ==================== */
+    html, body {
+      background:
+        radial-gradient(ellipse at 48% 42%, rgba(255, 241, 212, 0.28) 0%, rgba(164, 128, 88, 0.10) 52%, rgba(44, 27, 14, 0.48) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(74, 46, 24, 0.055) 0px,
+          rgba(74, 46, 24, 0.055) 2px,
+          transparent 2px,
+          transparent 11px,
+          rgba(255, 236, 205, 0.045) 11px,
+          rgba(255, 236, 205, 0.045) 13px,
+          transparent 13px,
+          transparent 27px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(60, 36, 18, 0.035) 0px,
+          rgba(60, 36, 18, 0.035) 1px,
+          transparent 1px,
+          transparent 44px
+        ),
+        linear-gradient(155deg, #c4a17a 0%, #ae875f 48%, #8f6743 100%) !important;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.34;
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 154px,
+          rgba(52, 30, 14, 0.18) 154px,
+          rgba(52, 30, 14, 0.18) 156px,
+          rgba(255, 236, 210, 0.12) 156px,
+          rgba(255, 236, 210, 0.12) 157px
+        ),
+        radial-gradient(rgba(68, 44, 22, 0.12) 1px, transparent 0);
+      background-size: 100% 158px, 26px 26px;
+    }
+
+    /* Keep notebook stage cleanly above the desk clutter */
+    #app-stage {
+      position: relative;
+      z-index: 5;
+    }
+
+    #desk-props-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .desk-prop {
+      position: absolute;
+      filter: drop-shadow(7px 12px 14px rgba(28, 16, 6, 0.38));
+      transition: opacity 0.45s ease, transform 0.55s ease;
+      will-change: opacity, transform;
+    }
+
+    /* --- OUTER DESK PROPS (Frame both closed & open notebook) --- */
+
+    /* 1. Top-Left: Stack of 3 vintage hardcover books + silk ribbon */
+    .desk-prop.prop-books {
+      top: clamp(-74px, -5vh, -14px);
+      left: clamp(-78px, -4.5vw, -10px);
+      width: clamp(250px, 27vw, 410px);
+      transform: rotate(-8deg);
+    }
+
+    /* 2. Top-Center: Wax-sealed parchment envelope, brass binder clip & chamomile */
+    .desk-prop.prop-letter {
+      top: clamp(-24px, -1.5vh, 10px);
+      left: clamp(33%, 39vw, 43%);
+      width: clamp(185px, 19vw, 285px);
+      transform: rotate(3deg);
+    }
+
+    /* 3. Top-Right: Speckled stoneware tea mug on cork coaster + teaspoon */
+    .desk-prop.prop-mug {
+      top: clamp(-26px, -1.2vh, 16px);
+      right: clamp(-20px, -0.8vw, 22px);
+      width: clamp(165px, 16.5vw, 245px);
+      transform: rotate(-4deg);
+    }
+
+    /* 4. Bottom-Left: Vintage brass craft scissors + two washi tape rolls */
+    .desk-prop.prop-scissors-washi {
+      bottom: clamp(-30px, -1.8vh, 12px);
+      left: clamp(-24px, -1vw, 18px);
+      width: clamp(210px, 21.5vw, 325px);
+      transform: rotate(-5deg);
+    }
+
+    /* 5. Bottom-Center: Stray pastel highlighter, pencil stub & pressed leaf */
+    .desk-prop.prop-bottom-stray {
+      bottom: clamp(-26px, -1.6vh, 8px);
+      left: clamp(33%, 38vw, 44%);
+      width: clamp(190px, 19vw, 280px);
+      transform: rotate(-2deg);
+    }
+
+    /* 6. Bottom-Right: Peeking leather sketchbook, wooden brass ruler & eucalyptus */
+    .desk-prop.prop-ruler-leaf {
+      bottom: clamp(-46px, -2.8vh, 2px);
+      right: clamp(-52px, -2.5vw, 8px);
+      width: clamp(255px, 27vw, 405px);
+      transform: rotate(-4deg);
+    }
+
+    /* --- INNER CLUTTER (Sits snugly right around the closed notebook!) --- */
+
+    /* 7. Mid-Left: Fanned colored pencils, sage highlighter & fine-liner pen */
+    .desk-prop.prop-pencils-fan {
+      top: clamp(25%, 27vh, 33%);
+      left: clamp(10px, 6.5vw, 125px);
+      width: clamp(165px, 16.5vw, 245px);
+      transform: rotate(-6deg);
+    }
+
+    /* 8. Lower-Mid-Left: Scribbled sticky-note pad, brass paperclip, eraser & sharpener */
+    .desk-prop.prop-notes-eraser {
+      bottom: clamp(14%, 17vh, 22%);
+      left: clamp(16px, 11.5vw, 195px);
+      width: clamp(155px, 15.5vw, 230px);
+      transform: rotate(4deg);
+    }
+
+    /* 9. Upper-Mid-Right: Tortoiseshell & brass round reading glasses */
+    .desk-prop.prop-glasses {
+      top: clamp(26%, 28vh, 34%);
+      right: clamp(14px, 10.5vw, 185px);
+      width: clamp(155px, 15vw, 225px);
+      transform: rotate(-16deg);
+    }
+
+    /* 10. Lower-Mid-Right: Forest-green glass inkwell, fountain pen, wood stamp & clips */
+    .desk-prop.prop-inkwell-pen {
+      bottom: clamp(16%, 18vh, 24%);
+      right: clamp(10px, 6vw, 115px);
+      width: clamp(185px, 18vw, 268px);
+      transform: rotate(6deg);
+    }
+
+    /* Gently fade inner clutter when the double-page notebook opens over it */
+    body:has(#book-assembly.book-state-open) .desk-prop.inner-clutter {
+      opacity: 0.22;
+    }
+
+    /* Subtle rising steam animation on the tea mug */
+    @keyframes teaSteamFloat {
+      0%   { opacity: 0.15; transform: translateY(3px) scaleX(0.95); }
+      50%  { opacity: 0.42; transform: translateY(-4px) scaleX(1.06); }
+      100% { opacity: 0.15; transform: translateY(3px) scaleX(0.95); }
+    }
+    .mug-steam {
+      animation: teaSteamFloat 4.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Compact phone landscape adjustments: keep edges cozy & trackers clear */
+    html[data-compact="true"] .desk-prop {
+      opacity: 0.6;
+    }
+    html[data-compact="true"] .desk-prop.inner-clutter {
+      opacity: 0.35;
+    }
+    html[data-compact="true"] .desk-prop.prop-books { width: 170px; top: -38px; left: -42px; }
+    html[data-compact="true"] .desk-prop.prop-letter { width: 120px; top: -18px; }
+    html[data-compact="true"] .desk-prop.prop-mug { width: 115px; top: -16px; right: -16px; }
+    html[data-compact="true"] .desk-prop.prop-scissors-washi { width: 135px; bottom: -22px; left: -16px; }
+    html[data-compact="true"] .desk-prop.prop-bottom-stray { display: none; }
+    html[data-compact="true"] .desk-prop.prop-ruler-leaf { width: 170px; bottom: -32px; right: -34px; }
+    html[data-compact="true"] .desk-prop.prop-pencils-fan { width: 110px; left: 4px; }
+    html[data-compact="true"] .desk-prop.prop-notes-eraser { display: none; }
+    html[data-compact="true"] .desk-prop.prop-glasses { width: 105px; right: 8px; }
+    html[data-compact="true"] .desk-prop.prop-inkwell-pen { width: 115px; right: 4px; }
+
+    @media (max-width: 960px) {
+      .desk-prop.prop-notes-eraser { left: 8px; }
+      .desk-prop.prop-glasses { right: 12px; }
+    }
   </style>
 </head>
 <body>
+  <!-- Cluttered Study Desk Layer (Realistically Proportioned Stationery, Books, Tea Mug, Glasses & Botanicals) -->
+  <div id="desk-props-layer" aria-hidden="true">
+
+    <!-- 1. TOP-LEFT: Stack of 3 Vintage Cloth Hardcover Books with Gold Bookmark -->
+    <svg class="desk-prop prop-books" viewBox="0 0 380 310" fill="none">
+      <!-- Bottom ochre-linen volume -->
+      <g transform="translate(26, 48) rotate(11 160 120)">
+        <rect x="14" y="18" width="318" height="222" rx="10" fill="#a67b4b" stroke="#5b3e1f" stroke-width="3"/>
+        <rect x="14" y="18" width="32" height="222" rx="7" fill="#886136" stroke="#5b3e1f" stroke-width="2.4"/>
+        <path d="M328 30 V228 C328 233 324 236 318 236 H42" stroke="#f3e8d2" stroke-width="10" stroke-linecap="round"/>
+        <path d="M328 30 V228 C328 233 324 236 318 236 H42" stroke="#cbbba0" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <rect x="64" y="40" width="240" height="172" rx="5" stroke="rgba(248,228,180,0.38)" stroke-width="2"/>
+      </g>
+      <!-- Middle terracotta cloth hardcover -->
+      <g transform="translate(10, 22) rotate(3 155 115)">
+        <rect x="16" y="22" width="300" height="210" rx="9" fill="#9c4f3d" stroke="#53251b" stroke-width="3"/>
+        <rect x="16" y="22" width="30" height="210" rx="6" fill="#7c3a2b" stroke="#53251b" stroke-width="2.2"/>
+        <path d="M312 34 V220 C312 225 308 228 302 228 H40" stroke="#f5ebda" stroke-width="9" stroke-linecap="round"/>
+        <rect x="62" y="44" width="224" height="160" rx="5" stroke="rgba(244,218,162,0.42)" stroke-width="1.8"/>
+      </g>
+      <!-- Top slate-navy linen novel with silk bookmark -->
+      <g transform="translate(-8, -6) rotate(-6 140 110)">
+        <rect x="18" y="18" width="276" height="196" rx="9" fill="#32485c" stroke="#1b2936" stroke-width="3"/>
+        <rect x="18" y="18" width="28" height="196" rx="6" fill="#233545" stroke="#1b2936" stroke-width="2.2"/>
+        <path d="M20 56 H45 M20 116 H45 M20 176 H45" stroke="rgba(235,214,158,0.34)" stroke-width="2.2"/>
+        <path d="M290 30 V202 C290 207 286 210 280 210 H42" stroke="#f8f0df" stroke-width="8.5" stroke-linecap="round"/>
+        <path d="M224 208 L240 264 L222 250 L208 267 L200 208 Z" fill="#d1a74b" stroke="#7b5c1c" stroke-width="1.6"/>
+        <rect x="66" y="42" width="194" height="142" rx="4" stroke="rgba(235,214,158,0.48)" stroke-width="1.8"/>
+        <circle cx="163" cy="112" r="24" stroke="rgba(235,214,158,0.46)" stroke-width="1.6"/>
+        <path d="M163 92 V132 M146 112 H180 M122 154 H204 M136 164 H190" stroke="rgba(235,214,158,0.52)" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- 2. TOP-CENTER: Wax-Sealed Parchment Envelope, Brass Binder Clip & Dried Chamomile -->
+    <svg class="desk-prop prop-letter" viewBox="0 0 265 125" fill="none">
+      <g transform="translate(14, 12) rotate(-4)">
+        <rect x="0" y="0" width="156" height="92" rx="5" fill="#f3e9d3" stroke="#9b8a6d" stroke-width="2"/>
+        <path d="M2 4 L78 56 L154 4" stroke="#b3a182" stroke-width="1.8" stroke-linejoin="round" fill="#ece0c5"/>
+        <path d="M2 88 L56 44 M154 88 L100 44" stroke="#c5b496" stroke-width="1.3"/>
+        <circle cx="78" cy="54" r="14" fill="#3a5e44" stroke="#223a29" stroke-width="1.6"/>
+        <circle cx="78" cy="54" r="9.5" stroke="rgba(235,220,175,0.55)" stroke-width="1.2"/>
+        <path d="M78 48 V60 M73 54 H83" stroke="rgba(235,220,175,0.72)" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <!-- Dried chamomile sprig -->
+      <g transform="translate(160, 14) rotate(15)">
+        <path d="M8 76 C22 52, 44 34, 72 18" stroke="#5d7353" stroke-width="2" stroke-linecap="round"/>
+        <path d="M28 52 C20 42, 26 32, 36 38" fill="#9db795" stroke="#455c42" stroke-width="1.2"/>
+        <g transform="translate(72, 18)">
+          <circle cx="0" cy="-8" r="4.5" fill="#fffaf0" stroke="#bba884" stroke-width="0.9"/>
+          <circle cx="7.5" cy="-2.5" r="4.5" fill="#fffaf0" stroke="#bba884" stroke-width="0.9"/>
+          <circle cx="4.8" cy="6.5" r="4.5" fill="#fffaf0" stroke="#bba884" stroke-width="0.9"/>
+          <circle cx="-4.8" cy="6.5" r="4.5" fill="#fffaf0" stroke="#bba884" stroke-width="0.9"/>
+          <circle cx="-7.5" cy="-2.5" r="4.5" fill="#fffaf0" stroke="#bba884" stroke-width="0.9"/>
+          <circle cx="0" cy="0" r="4.2" fill="#dfb34c"/>
+        </g>
+      </g>
+      <!-- Vintage black & brass binder clip -->
+      <g transform="translate(200, 58) rotate(-22)">
+        <rect x="6" y="14" width="24" height="22" rx="3" fill="#2c2a26" stroke="#141310" stroke-width="1.5"/>
+        <path d="M12 14 C10 2, 26 2, 24 14" stroke="#d4af52" stroke-width="2.2" fill="none"/>
+        <path d="M10 34 H26" stroke="#d4af52" stroke-width="2"/>
+      </g>
+    </svg>
+
+    <!-- 3. TOP-RIGHT: Ceramic Tea Mug on Cork Coaster, Tea Tag, Rising Steam & Brass Teaspoon -->
+    <svg class="desk-prop prop-mug" viewBox="0 0 250 245" fill="none">
+      <!-- Brass teaspoon lying beside the coaster -->
+      <g transform="translate(18, 128) rotate(28)">
+        <path d="M22 6 C34 6, 40 18, 36 32 C32 44, 12 44, 8 32 C4 18, 10 6, 22 6 Z" fill="#d9b760" stroke="#80611d" stroke-width="1.8"/>
+        <ellipse cx="22" cy="24" rx="9" ry="12" fill="#e8cb7e" opacity="0.55"/>
+        <rect x="19" y="40" width="6" height="92" rx="3" fill="#d2ad52" stroke="#80611d" stroke-width="1.6"/>
+        <ellipse cx="22" cy="132" rx="6" ry="9" fill="#d9b760" stroke="#80611d" stroke-width="1.6"/>
+      </g>
+      <!-- Textured cork coaster -->
+      <circle cx="144" cy="108" r="80" fill="#c89f6e" stroke="#7d5b34" stroke-width="2.5"/>
+      <circle cx="144" cy="108" r="72" stroke="rgba(110,74,36,0.34)" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <!-- Tiny tea-bag string & paper tag hanging over mug rim -->
+      <path d="M102 146 Q84 164 78 178" stroke="#e8dec8" stroke-width="1.6" fill="none"/>
+      <g transform="translate(62, 174) rotate(14)">
+        <rect x="0" y="0" width="22" height="26" rx="2" fill="#f6efe0" stroke="#9e8e72" stroke-width="1.3"/>
+        <path d="M6 10 H16 M7 16 H15" stroke="#5f7d60" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <!-- Ceramic mug handle -->
+      <path d="M200 88 C234 88, 234 128, 200 128" stroke="#e8dec8" stroke-width="14" stroke-linecap="round"/>
+      <path d="M200 88 C234 88, 234 128, 200 128" stroke="#a6967a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <!-- Ceramic mug rim & warm tea -->
+      <circle cx="144" cy="108" r="62" fill="#f3ebda" stroke="#9d8d72" stroke-width="2.6"/>
+      <circle cx="144" cy="108" r="52" fill="#633c22" stroke="#d6cab2" stroke-width="2"/>
+      <circle cx="144" cy="108" r="46" fill="#4f2d18"/>
+      <path d="M112 94 C122 76, 152 70, 170 80" stroke="rgba(255,244,220,0.28)" stroke-width="4" stroke-linecap="round"/>
+      <!-- Ceramic speckles -->
+      <circle cx="100" cy="70" r="1.5" fill="#9c8a6c"/>
+      <circle cx="186" cy="146" r="1.5" fill="#9c8a6c"/>
+      <circle cx="132" cy="164" r="1.3" fill="#9c8a6c"/>
+      <!-- Soft drifting steam wisps -->
+      <g class="mug-steam">
+        <path d="M126 98 C120 82, 134 74, 128 58" stroke="rgba(255,250,240,0.52)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M154 104 C162 88, 146 78, 154 62" stroke="rgba(255,250,240,0.42)" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+
+    <!-- 4. MID-LEFT (INNER CLUTTER): Fanned Colored Pencils, Sage Highlighter & Fine-Liner -->
+    <svg class="desk-prop prop-pencils-fan inner-clutter" viewBox="0 0 245 275" fill="none">
+      <!-- Dusty-blue colored pencil -->
+      <g transform="translate(30, 18) rotate(-14)">
+        <rect x="0" y="0" width="14" height="196" rx="3" fill="#6f96b8" stroke="#2d4c68" stroke-width="1.6"/>
+        <rect x="4.5" y="0" width="4.5" height="196" fill="#97b9d6" opacity="0.65"/>
+        <path d="M0 196 L7 228 L14 196 Z" fill="#ebd2ad" stroke="#7c5d37" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M4.2 216 L7 228 L9.8 216 Z" fill="#467299"/>
+      </g>
+      <!-- Classic yellow #2 wooden pencil with pink eraser -->
+      <g transform="translate(76, 8) rotate(-3)">
+        <rect x="0" y="0" width="16" height="18" rx="4" fill="#df9b98" stroke="#7a4442" stroke-width="1.7"/>
+        <rect x="0" y="15" width="16" height="16" fill="#d8b664" stroke="#7c6021" stroke-width="1.5"/>
+        <path d="M1 20 H15 M1 25 H15" stroke="#8f7028" stroke-width="1.2"/>
+        <rect x="0" y="31" width="16" height="178" fill="#e6be5c" stroke="#7d5f1c" stroke-width="1.7"/>
+        <rect x="5" y="31" width="5.5" height="178" fill="#f3d47f" opacity="0.72"/>
+        <path d="M0 209 L8 242 L16 209 Z" fill="#ebd2ad" stroke="#7c5d37" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M5 230 L8 242 L11 230 Z" fill="#363532"/>
+      </g>
+      <!-- Dusty-rose colored pencil -->
+      <g transform="translate(124, 18) rotate(9)">
+        <rect x="0" y="0" width="14" height="192" rx="3" fill="#cb7e79" stroke="#6c3936" stroke-width="1.6"/>
+        <rect x="4.5" y="0" width="4.5" height="192" fill="#e2a49f" opacity="0.65"/>
+        <path d="M0 192 L7 224 L14 192 Z" fill="#ebd2ad" stroke="#7c5d37" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M4.2 212 L7 224 L9.8 212 Z" fill="#b45c57"/>
+      </g>
+      <!-- Chunky pastel sage highlighter marker -->
+      <g transform="translate(174, 24) rotate(18)">
+        <rect x="0" y="0" width="26" height="58" rx="6" fill="#7da37e" stroke="#304c31" stroke-width="1.8"/>
+        <rect x="23" y="10" width="5" height="36" rx="2" fill="#638764" stroke="#304c31" stroke-width="1.3"/>
+        <rect x="-1" y="56" width="28" height="134" rx="5" fill="#f3ede0" stroke="#787265" stroke-width="1.8"/>
+        <rect x="4" y="72" width="18" height="86" rx="3" fill="#9bc09b" opacity="0.55"/>
+        <path d="M13 84 V144" stroke="#325233" stroke-width="2" stroke-linecap="round" stroke-dasharray="14 6"/>
+        <rect x="2" y="188" width="22" height="14" rx="3" fill="#7da37e" stroke="#304c31" stroke-width="1.6"/>
+      </g>
+      <!-- Black archival fine-liner pen -->
+      <g transform="translate(148, 40) rotate(13)">
+        <rect x="0" y="0" width="11" height="186" rx="4" fill="#ebe3d0" stroke="#5b5446" stroke-width="1.5"/>
+        <rect x="0" y="0" width="11" height="54" rx="4" fill="#2c2a26" stroke="#141310" stroke-width="1.5"/>
+        <rect x="9" y="8" width="3.5" height="36" rx="1.5" fill="#c7a554"/>
+        <rect x="0" y="172" width="11" height="14" rx="2" fill="#2c2a26"/>
+      </g>
+    </svg>
+
+    <!-- 5. LOWER-MID-LEFT (INNER CLUTTER): Scribbled Sticky Note Pad, Paperclip, Eraser & Sharpener -->
+    <svg class="desk-prop prop-notes-eraser inner-clutter" viewBox="0 0 240 215" fill="none">
+      <!-- Slightly askew pastel cream/butter sticky note pad -->
+      <g transform="translate(22, 18) rotate(-8)">
+        <rect x="5" y="7" width="118" height="118" rx="3" fill="#e9db9f" stroke="#a69553" stroke-width="1.6"/>
+        <rect x="0" y="0" width="118" height="118" rx="3" fill="#f7ebae" stroke="#a69553" stroke-width="1.8"/>
+        <!-- Subtle top glue shadow -->
+        <rect x="1" y="1" width="116" height="16" fill="rgba(180,158,76,0.14)"/>
+        <!-- Hand-drawn checklist scribbles -->
+        <rect x="16" y="30" width="10" height="10" rx="2" stroke="#5c5236" stroke-width="1.5"/>
+        <path d="M18 35 L21 38 L27 30" stroke="#3e6b43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 35 H96" stroke="#6c6248" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="16" y="54" width="10" height="10" rx="2" stroke="#5c5236" stroke-width="1.5"/>
+        <path d="M18 59 L21 62 L27 54" stroke="#3e6b43" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M34 59 H84" stroke="#6c6248" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="16" y="78" width="10" height="10" rx="2" stroke="#5c5236" stroke-width="1.5"/>
+        <path d="M34 83 H92" stroke="#6c6248" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Little doodle star in corner -->
+        <path d="M94 96 L97 103 L104 103 L98 107 L100 113 L94 109 L88 113 L90 107 L84 103 L91 103 Z" fill="#d8a93e"/>
+        <!-- Brass paperclip clipped to top edge -->
+        <path d="M84 -10 V14 C84 20 94 20 94 14 V-14 C94 -20 78 -20 78 -14 V10"
+              stroke="#cca349" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- Chunky sage-sleeved rubber eraser -->
+      <g transform="translate(96, 138) rotate(-18)">
+        <rect x="0" y="0" width="84" height="42" rx="6" fill="#f7f0e1" stroke="#8f8470" stroke-width="1.9"/>
+        <path d="M4 5 C12 3 18 8 18 21 C18 34 12 39 4 37" fill="#ebe1cc"/>
+        <rect x="24" y="-1" width="61" height="44" rx="4" fill="#6f8e70" stroke="#2f4931" stroke-width="1.9"/>
+        <rect x="30" y="6" width="49" height="30" rx="3" stroke="rgba(250,244,230,0.55)" stroke-width="1.4"/>
+        <path d="M42 17 H68 M47 25 H63" stroke="rgba(250,244,230,0.75)" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <!-- Brass pencil sharpener + wood curl -->
+      <g transform="translate(158, 72) rotate(22)">
+        <path d="M4 5 L40 0 L38 27 L4 22 Z" fill="#d4af55" stroke="#785b1b" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M11 9 L33 6 L32 22 L11 19 Z" fill="#b48f38" stroke="#6d5116" stroke-width="1.2"/>
+        <circle cx="22" cy="14" r="2.6" fill="#6d5116"/>
+        <path d="M42 16 C55 8, 65 20, 56 30 C49 37, 39 28, 44 22" fill="#ebd2ad" stroke="#8d6a3e" stroke-width="1.4"/>
+      </g>
+    </svg>
+
+    <!-- 6. BOTTOM-LEFT: Vintage Brass Craft Scissors + Two Washi Tape Rolls & Torn Tape Strip -->
+    <svg class="desk-prop prop-scissors-washi" viewBox="0 0 320 210" fill="none">
+      <!-- Torn translucent sage washi strip stuck on the wood desk -->
+      <g transform="translate(174, 18) rotate(14)">
+        <path d="M0 4 L4 0 L84 2 L80 12 L86 22 L2 20 L6 12 Z" fill="rgba(125,155,126,0.72)" stroke="rgba(52,82,54,0.4)" stroke-width="1"/>
+        <path d="M14 11 H72" stroke="rgba(250,244,230,0.45)" stroke-width="1.4" stroke-dasharray="4 6"/>
+      </g>
+      <!-- Vintage brass craft scissors (slightly open) -->
+      <g transform="translate(18, 42) rotate(-14)">
+        <!-- Steel blades -->
+        <path d="M98 46 L236 16 L242 20 L106 58 Z" fill="#d9dce0" stroke="#5b6066" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M98 54 L232 66 L236 60 L106 42 Z" fill="#c3c8ce" stroke="#5b6066" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Brass pivot screw -->
+        <circle cx="114" cy="50" r="4.2" fill="#d4af52" stroke="#6c5015" stroke-width="1.4"/>
+        <!-- Brass handles & finger loops -->
+        <path d="M104 44 L48 24 C22 14, 4 32, 16 48 C26 60, 52 54, 62 42" stroke="#cfa74a" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        <path d="M104 44 L48 24 C22 14, 4 32, 16 48 C26 60, 52 54, 62 42" stroke="#7c5d19" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+        <path d="M104 56 L54 78 C28 90, 14 74, 24 58 C34 44, 58 50, 68 62" stroke="#d9b458" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+        <path d="M104 56 L54 78 C28 90, 14 74, 24 58 C34 44, 58 50, 68 62" stroke="#7c5d19" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- Botanical sage washi tape roll -->
+      <g transform="translate(184, 96)">
+        <circle cx="44" cy="44" r="38" fill="#88a885" stroke="#365138" stroke-width="2.2"/>
+        <circle cx="44" cy="44" r="31" stroke="rgba(250,244,230,0.5)" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <circle cx="44" cy="44" r="20" fill="#eadec7" stroke="#8c7c61" stroke-width="2"/>
+        <circle cx="44" cy="44" r="14" fill="#9a724d" stroke="#6f4f32" stroke-width="1.5"/>
+      </g>
+      <!-- Smaller dusty-rose polka-dot washi tape roll -->
+      <g transform="translate(106, 126)">
+        <circle cx="34" cy="34" r="30" fill="#d99a95" stroke="#7c4743" stroke-width="2"/>
+        <circle cx="34" cy="11" r="2.2" fill="#faf4e6"/>
+        <circle cx="54" cy="24" r="2.2" fill="#faf4e6"/>
+        <circle cx="50" cy="48" r="2.2" fill="#faf4e6"/>
+        <circle cx="24" cy="54" r="2.2" fill="#faf4e6"/>
+        <circle cx="12" cy="32" r="2.2" fill="#faf4e6"/>
+        <circle cx="34" cy="34" r="15" fill="#eadec7" stroke="#8c7c61" stroke-width="1.8"/>
+        <circle cx="34" cy="34" r="10.5" fill="#9a724d" stroke="#6f4f32" stroke-width="1.4"/>
+      </g>
+    </svg>
+
+    <!-- 7. UPPER-MID-RIGHT (INNER CLUTTER): Classic Tortoiseshell & Brass Round Reading Glasses -->
+    <svg class="desk-prop prop-glasses inner-clutter" viewBox="0 0 230 145" fill="none">
+      <!-- Folded/angled temple arms behind lenses -->
+      <path d="M22 46 L114 114 C122 120 132 118 136 112" stroke="#472d1b" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M204 46 L112 112 C104 118 92 116 86 110" stroke="#5a3922" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Left & right glass lenses -->
+      <circle cx="64" cy="52" r="36" fill="rgba(235,245,250,0.28)" stroke="#5b3b24" stroke-width="5.5"/>
+      <circle cx="162" cy="52" r="36" fill="rgba(235,245,250,0.28)" stroke="#5b3b24" stroke-width="5.5"/>
+      <!-- Tortoiseshell amber flecks on rims -->
+      <path d="M38 28 Q50 16 68 18" stroke="#9e6432" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      <path d="M138 28 Q152 16 170 18" stroke="#9e6432" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      <!-- Subtle diagonal lens reflections -->
+      <path d="M44 38 L58 26 M50 48 L72 28" stroke="rgba(255,255,255,0.52)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M142 38 L156 26 M148 48 L170 28" stroke="rgba(255,255,255,0.52)" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Brass nose bridge & hinges -->
+      <path d="M100 46 Q113 35 126 46" stroke="#cfa84e" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M28 48 L16 44 M198 48 L210 44" stroke="#cfa84e" stroke-width="3.8" stroke-linecap="round"/>
+    </svg>
+
+    <!-- 8. LOWER-MID-RIGHT (INNER CLUTTER): Forest-Green Glass Inkwell, Fountain Pen, Wood Stamp & Paperclips -->
+    <svg class="desk-prop prop-inkwell-pen inner-clutter" viewBox="0 0 250 280" fill="none">
+      <!-- Faceted glass bottle of forest-green ink -->
+      <g transform="translate(22, 16) rotate(-7)">
+        <rect x="0" y="18" width="68" height="68" rx="12" fill="rgba(24,56,40,0.9)" stroke="#0f2419" stroke-width="2.2"/>
+        <rect x="8" y="26" width="52" height="52" rx="8" fill="rgba(42,88,64,0.55)" stroke="rgba(205,230,210,0.28)" stroke-width="1.4"/>
+        <rect x="14" y="38" width="40" height="28" rx="3" fill="#f3e8d0" stroke="#9b8a6b" stroke-width="1.2"/>
+        <path d="M21 48 H47 M25 55 H43" stroke="#2c4434" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="34" cy="20" r="19" fill="#23221f" stroke="#0d0c0a" stroke-width="2"/>
+        <circle cx="34" cy="20" r="12" stroke="rgba(218,186,104,0.45)" stroke-width="1.2"/>
+      </g>
+      <!-- Forest-green & gold fountain pen -->
+      <g transform="translate(116, 12) rotate(12)">
+        <rect x="0" y="0" width="20" height="186" rx="9" fill="#1e3d2f" stroke="#0f221a" stroke-width="2"/>
+        <rect x="4" y="8" width="4" height="168" rx="2" fill="rgba(195,218,195,0.24)"/>
+        <rect x="16" y="16" width="5" height="58" rx="2.5" fill="#dbb454" stroke="#7d5f1d" stroke-width="1.2"/>
+        <rect x="0" y="84" width="20" height="7" fill="#dbb454" stroke="#7d5f1d" stroke-width="1.2"/>
+        <rect x="0" y="95" width="20" height="3.5" fill="#dbb454"/>
+        <path d="M2 184 H18 L15 207 H5 Z" fill="#152920" stroke="#0f221a" stroke-width="1.5"/>
+        <path d="M5 207 L10 240 L15 207 Z" fill="#e5c368" stroke="#7c5e1c" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M10 213 V234" stroke="#5b4310" stroke-width="1.2"/>
+        <circle cx="10" cy="222" r="1.7" fill="#5b4310"/>
+      </g>
+      <!-- Small wooden rubber stamp -->
+      <g transform="translate(18, 126) rotate(10)">
+        <rect x="0" y="0" width="48" height="48" rx="6" fill="#c79e69" stroke="#704f28" stroke-width="2"/>
+        <rect x="5" y="5" width="38" height="38" rx="4" fill="#d9b482" stroke="rgba(112,79,40,0.45)" stroke-width="1.2"/>
+        <path d="M24 14 L26.5 21.5 L34 24 L26.5 26.5 L24 34 L21.5 26.5 L14 24 L21.5 21.5 Z" fill="#5e401d"/>
+      </g>
+      <!-- Two scattered antique brass paperclips -->
+      <g transform="translate(36, 198) rotate(-28)">
+        <path d="M10 42 V12 C10 4 23 4 23 12 V48 C23 56 6 56 6 48 V18 C6 11 17 11 17 18 V40"
+              stroke="#d4ae52" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      </g>
+      <g transform="translate(174, 152) rotate(34)">
+        <path d="M10 38 V12 C10 5 21 5 21 12 V44 C21 51 6 51 6 44 V18 C6 12 16 12 16 18 V36"
+              stroke="#cfa64c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+
+    <!-- 9. BOTTOM-CENTER: Stray Warm-Ochre Highlighter, Short Pencil & Pressed Leaf -->
+    <svg class="desk-prop prop-bottom-stray" viewBox="0 0 265 95" fill="none">
+      <!-- Warm ochre highlighter lying almost horizontally -->
+      <g transform="translate(16, 28) rotate(-4)">
+        <rect x="0" y="0" width="46" height="22" rx="5" fill="#e2b955" stroke="#85651a" stroke-width="1.7"/>
+        <rect x="44" y="-1" width="124" height="24" rx="5" fill="#f5efe2" stroke="#7c7567" stroke-width="1.7"/>
+        <rect x="58" y="3" width="84" height="16" rx="3" fill="#f2cf78" opacity="0.58"/>
+        <rect x="166" y="2" width="14" height="18" rx="3" fill="#e2b955" stroke="#85651a" stroke-width="1.5"/>
+      </g>
+      <!-- Tiny pressed sage leaf beside it -->
+      <g transform="translate(205, 22) rotate(24)">
+        <path d="M6 34 C16 12, 34 6, 44 10 C42 26, 28 38, 6 34 Z" fill="#89a885" stroke="#3c573c" stroke-width="1.5"/>
+        <path d="M2 37 C14 28, 28 18, 40 12" stroke="#3c573c" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- 10. BOTTOM-RIGHT: Peeking Leather Sketchbook, Wooden Brass-Edged Ruler & Lush Eucalyptus -->
+    <svg class="desk-prop prop-ruler-leaf" viewBox="0 0 375 225" fill="none">
+      <!-- Peeking corner of warm-umber leather sketchbook -->
+      <g transform="translate(148, 36) rotate(12)">
+        <rect x="0" y="0" width="235" height="175" rx="9" fill="#6b452d" stroke="#3c2416" stroke-width="2.8"/>
+        <rect x="14" y="14" width="208" height="148" rx="4" stroke="rgba(232,202,138,0.34)" stroke-width="1.8"/>
+        <path d="M4 166 H218" stroke="#f2e6ce" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <!-- Lush pressed eucalyptus sprig -->
+      <g transform="translate(14, 42) rotate(-13)">
+        <path d="M10 92 C66 70, 134 50, 212 28" stroke="#445e45" stroke-width="2.8" stroke-linecap="round"/>
+        <ellipse cx="56" cy="64" rx="20" ry="13" transform="rotate(-38 56 64)" fill="#89a986" stroke="#324c33" stroke-width="1.7"/>
+        <ellipse cx="88" cy="72" rx="19" ry="12" transform="rotate(20 88 72)" fill="#9cb997" stroke="#324c33" stroke-width="1.7"/>
+        <ellipse cx="120" cy="44" rx="19" ry="12" transform="rotate(-36 120 44)" fill="#7d9f7b" stroke="#324c33" stroke-width="1.7"/>
+        <ellipse cx="152" cy="56" rx="17" ry="11.5" transform="rotate(18 152 56)" fill="#95b390" stroke="#324c33" stroke-width="1.7"/>
+        <ellipse cx="186" cy="30" rx="16" ry="10.5" transform="rotate(-28 186 30)" fill="#a6c39f" stroke="#324c33" stroke-width="1.6"/>
+        <ellipse cx="214" cy="36" rx="13" ry="8.5" transform="rotate(12 214 36)" fill="#96b591" stroke="#324c33" stroke-width="1.5"/>
+      </g>
+      <!-- Vintage wooden ruler with brass measuring edge -->
+      <g transform="translate(28, 134) rotate(5)">
+        <rect x="0" y="0" width="326" height="50" rx="5" fill="#d8b989" stroke="#785830" stroke-width="2.4"/>
+        <rect x="0" y="0" width="326" height="9" rx="2.5" fill="#cfa64c"/>
+        <path d="M22 9 V27 M38 9 V19 M54 9 V27 M70 9 V19 M86 9 V27 M102 9 V19 M118 9 V27 M134 9 V19 M150 9 V27 M166 9 V19 M182 9 V27 M198 9 V19 M214 9 V27 M230 9 V19 M246 9 V27 M262 9 V19 M278 9 V27 M294 9 V19"
+              stroke="#5c4220" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+  </div>
 
   <!-- Portrait Mobile Orientation Prompt (Option 1) -->
   <div id="rotate-overlay">
